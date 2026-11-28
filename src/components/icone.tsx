@@ -21,6 +21,8 @@ const CAMINHOS = {
   // Cédula: retângulo, a moeda no meio e as duas marcas das pontas.
   financeiro:
     "M2 6h20v12H2zM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M5.5 10v4M18.5 10v4",
+  // Presente: o sorteio.
+  sorteio: "M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z",
   externo: "M7 17 17 7M8 7h9v9",
   menu: "M3 6h18M3 12h18M3 18h18",
   voltar: "M15 18l-6-6 6-6",
