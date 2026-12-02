@@ -17,7 +17,7 @@ import { Icone, type NomeIcone } from "@/components/icone";
  * uma coisa e sair (barra no topo, sem menu).
  */
 
-export type SecaoAgencia = "empresas" | "leads" | "financeiro" | "lives" | "bio" | "sorteio";
+export type SecaoAgencia = "empresas" | "leads" | "financeiro" | "contratos" | "lives" | "bio" | "sorteio";
 
 export type Migalha = { rotulo: string; href?: string };
 
@@ -138,6 +138,12 @@ function NavAgencia({
         icone="financeiro"
         rotulo="Financeiro"
         ativo={secao === "financeiro"}
+      />
+      <ItemNav
+        href="/agencia/contratos"
+        icone="contrato"
+        rotulo="Contratos"
+        ativo={secao === "contratos"}
       />
       <ItemNav
         href="/agencia/lives"

@@ -476,6 +476,30 @@ Quem avisa o cliente da cobrança é o próprio ASAAS (notificações configurad
 **Fora de escopo:** o cliente ver a mensalidade no portal, cron de geração, atualizar
 e-mail/WhatsApp de cliente que já existe no ASAAS, estorno.
 
+### Contrato automático — Assinafy (planejado 02/12/2026)
+Do "fechou" ao cliente no portal sem digitar nada duas vezes. O texto do contrato é o modelo
+MMT (base fixa + Anexo I; fonte editável no Claude Docs) e fica **travado no hub**: mudou o
+modelo, muda `src/lib/contrato-texto.ts`. Assinatura pelo Assinafy (plano Basic: 10 docs/mês,
+API, token por e-mail grátis, 1 webhook). Chave em `ASSINAFY_API_KEY` + `ASSINAFY_ACCOUNT_ID`.
+
+1. **Proposta e link** — tabela `contratos` (termos do Anexo I + dados do cliente + status +
+   token). `/agencia/contratos`: a agência preenche escopo, valor (escalonado), início, prazo,
+   vencimento, multa e condições, e copia o link `/c/<token>`. Na página pública o cliente
+   digita o CNPJ (Receita via BrasilAPI), completa representante (nome + CPF), WhatsApp e
+   e-mail; o hub valida dígitos, CNPJ ativo e campos.
+2. **PDF** — o contrato preenchido vira PDF no servidor (`@react-pdf/renderer`). A agência vê a
+   prévia antes de qualquer envio.
+3. **Assinatura** — cliente confirmou os dados → PDF sobe ao Assinafy, signatários (representante
+   do cliente + Luis), `assignment` virtual com token por e-mail. Webhook
+   `/api/assinafy/webhook` (Standard Webhooks, HMAC) em `document_ready` baixa o `certificated`
+   para o Storage e marca assinado.
+4. **Assinou, entrou** — no `document_ready` o hub cria a org com os módulos, o contrato de
+   cobrança (CNPJ, e-mail, WhatsApp, dia, forma) e os valores datados (escalonado vira mais de
+   uma linha em `billing_values`). ASAAS segue como está: cliente criado na 1ª cobrança.
+
+**Fora de escopo:** termo aditivo (vem depois pelo mesmo fluxo), onboarding automático no
+ClickUp, WhatsApp do Assinafy (pago), cliente editar o contrato.
+
 ---
 
 ## 7. Teste ponta a ponta (fim do projeto)

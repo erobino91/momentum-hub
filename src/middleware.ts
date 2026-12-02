@@ -8,13 +8,14 @@ function ehHostBio(hostname: string) {
 
 /**
  * Rotas que existem para o público: a página de bio, o desvio de clique, o
- * beacon de PageView, o dashboard pelo link fixo, o aviso de lead novo da LP e
+ * beacon de PageView, o dashboard pelo link fixo, o contrato para o cliente preencher, o aviso de lead novo da LP e
  * o webhook do ASAAS. Não passam pela renovação de sessão — não há sessão.
  */
 function ehPublica(pathname: string) {
   return (
     pathname.startsWith("/b/") ||
     pathname.startsWith("/d/") ||
+    pathname.startsWith("/c/") ||
     pathname.startsWith("/r/") ||
     pathname.startsWith("/retirada/") ||
     pathname.startsWith("/api/bio/") ||
