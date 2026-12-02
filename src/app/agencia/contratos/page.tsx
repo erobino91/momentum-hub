@@ -14,6 +14,7 @@ import {
   Selo,
   Tabela,
   Vazio,
+  botaoEstilo,
   opcaoEstilo,
   tdEstilo,
   thEstilo,
@@ -111,6 +112,15 @@ export default async function ContratosPage({
                         <Selo tom={s.tom}>{s.rotulo}</Selo>
                       </td>
                       <td className={`${tdEstilo} text-right`}>
+                        <span className="inline-flex items-center gap-2">
+                          <a
+                            href={`/agencia/contratos/${c.id}/pdf`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={botaoEstilo("secundario", "sm")}
+                          >
+                            Ver PDF
+                          </a>
                         {aberto ? (
                           <span className="inline-flex items-center gap-2">
                             {c.status === "aguardando_cliente" ? (
@@ -124,6 +134,7 @@ export default async function ContratosPage({
                             </form>
                           </span>
                         ) : null}
+                        </span>
                       </td>
                     </tr>
                   );
