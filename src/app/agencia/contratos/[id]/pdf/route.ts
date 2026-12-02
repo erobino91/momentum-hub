@@ -1,9 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { gerarPdfContrato, type ContratoPdf } from "@/lib/contrato-pdf";
+import { clienteSecreto } from "@/lib/supabase/secreto";
 
 export const dynamic = "force-dynamic";
 
-/** Prévia do contrato em PDF, só para a agência. Sem dados do cliente, sai com linhas em branco. */
+/**
+ * O contrato em PDF, só para a agência: o assinado (do Assinafy, guardado no
+ * bucket) quando houver; senão a prévia montada agora, com linhas em branco onde
+ * o cliente ainda não preencheu.
+ */
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   const supabase = createClient();
   const { data: ehAgencia } = await supabase.rpc("is_agency");
@@ -12,14 +17,19 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   const { data: c } = await supabase
     .from("contratos")
     .select(
-      "nome, servicos, inicio, prazo_meses, dia_vencimento, forma_pagamento, valores, multa, condicoes, cnpj, razao_social, nome_fantasia, endereco, representante_nome, representante_cpf, whatsapp, email",
+      "nome, status, servicos, inicio, prazo_meses, dia_vencimento, forma_pagamento, valores, multa, condicoes, cnpj, razao_social, nome_fantasia, endereco, representante_nome, representante_cpf, whatsapp, email",
     )
     .eq("id", params.id)
-    .maybeSingle<ContratoPdf & { nome: string }>();
+    .maybeSingle<ContratoPdf & { nome: string; status: string }>();
   if (!c) return new Response("Contrato não encontrado", { status: 404 });
 
-  const pdf = await gerarPdfContrato(c);
-  const arquivo = `contrato-${c.nome.normalize("NFD").replace(/[^\w]+/g, "-").toLowerCase()}.pdf`;
+  let pdf: Uint8Array | Buffer | null = null;
+  if (c.status === "assinado") {
+    const { data: blob } = await clienteSecreto().storage.from("contratos").download(`${params.id}.pdf`);
+    if (blob) pdf = new Uint8Array(await blob.arrayBuffer());
+  }
+  pdf ??= await gerarPdfContrato(c);
+  const arquivo = `contrato-${c.status === "assinado" ? "assinado-" : ""}${c.nome.normalize("NFD").replace(/[^\w]+/g, "-").toLowerCase()}.pdf`;
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",

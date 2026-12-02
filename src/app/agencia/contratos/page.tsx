@@ -21,7 +21,7 @@ import {
   type TomSelo,
 } from "@/components/ui";
 import { SERVICOS, descreverValores, type Faixa } from "@/lib/contrato";
-import { cancelarContrato, criarContrato } from "./actions";
+import { cancelarContrato, criarContrato, reenviarContrato } from "./actions";
 
 export const metadata = { title: "Contratos" };
 export const dynamic = "force-dynamic";
@@ -35,6 +35,7 @@ type Linha = {
   valores: Faixa[];
   inicio: string;
   created_at: string;
+  erro_envio: string | null;
 };
 
 const STATUS: Record<string, { rotulo: string; tom: TomSelo }> = {
@@ -42,6 +43,7 @@ const STATUS: Record<string, { rotulo: string; tom: TomSelo }> = {
   preenchido: { rotulo: "Dados preenchidos", tom: "atencao" },
   enviado: { rotulo: "Em assinatura", tom: "atencao" },
   assinado: { rotulo: "Assinado", tom: "pronto" },
+  recusado: { rotulo: "Recusado", tom: "erro" },
   cancelado: { rotulo: "Cancelado", tom: "neutro" },
 };
 
@@ -58,7 +60,7 @@ export default async function ContratosPage({
 
   const { data } = await supabase
     .from("contratos")
-    .select("id, token, status, nome, razao_social, valores, inicio, created_at")
+    .select("id, token, status, nome, razao_social, valores, inicio, created_at, erro_envio")
     .order("created_at", { ascending: false })
     .returns<Linha[]>();
   const contratos = data ?? [];
@@ -110,6 +112,9 @@ export default async function ContratosPage({
                       <td className={tdEstilo}>{dataBR(c.inicio)}</td>
                       <td className={tdEstilo}>
                         <Selo tom={s.tom}>{s.rotulo}</Selo>
+                        {c.status === "preenchido" && c.erro_envio ? (
+                          <span className="mt-1 block text-xs text-danger">Envio falhou: {c.erro_envio}</span>
+                        ) : null}
                       </td>
                       <td className={`${tdEstilo} text-right`}>
                         <span className="inline-flex items-center gap-2">
@@ -125,7 +130,14 @@ export default async function ContratosPage({
                           <span className="inline-flex items-center gap-2">
                             {c.status === "aguardando_cliente" ? (
                               <CopiarLink url={link(c.token)} />
-                            ) : null}
+                            ) : (
+                              <form action={reenviarContrato}>
+                                <input type="hidden" name="id" value={c.id} />
+                                <BotaoEnviar tamanho="sm" pendente="Enviando…">
+                                  Enviar para assinatura
+                                </BotaoEnviar>
+                              </form>
+                            )}
                             <form action={cancelarContrato}>
                               <input type="hidden" name="id" value={c.id} />
                               <BotaoEnviar variante="secundario" tamanho="sm" pendente="Cancelando…">

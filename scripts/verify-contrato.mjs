@@ -43,4 +43,29 @@ assert.equal(
 );
 assert.equal(c.linhaServico("nao-existe"), null);
 
+// Webhook do Assinafy: assinatura Standard Webhooks e o que cada evento muda.
+const { createHmac } = await import("node:crypto");
+const a = await import("../src/lib/assinafy.ts");
+const segredo = "whsec_" + Buffer.from("segredo-de-teste-32-bytes-000000").toString("base64");
+const corpo = JSON.stringify({ event: "document_ready", object: { id: "doc1", type: "Document" } });
+const assinar = (id, ts, b) =>
+  "v1," + createHmac("sha256", Buffer.from(segredo.slice(6), "base64")).update(`${id}.${ts}.${b}`).digest("base64");
+const ts = "1790000000";
+const cab = { id: "msg1", timestamp: ts, assinatura: assinar("msg1", ts, corpo) };
+assert.equal(a.webhookValido(corpo, cab, segredo, 1790000010), true);
+assert.equal(a.webhookValido(corpo, { ...cab, assinatura: "v1,errado v1," + cab.assinatura.slice(3) }, segredo, 1790000010), true); // rotação: vale qualquer uma
+assert.equal(a.webhookValido(corpo + " ", cab, segredo, 1790000010), false); // corpo alterado
+assert.equal(a.webhookValido(corpo, cab, segredo, 1790000400), false); // replay: 400 s depois
+assert.equal(a.webhookValido(corpo, { ...cab, assinatura: null }, segredo, 1790000010), false);
+assert.equal(a.webhookValido(corpo, cab, "", 1790000010), false); // sem segredo configurado
+
+assert.deepEqual(a.lerEventoAssinafy(JSON.parse(corpo)), { tipo: "assinado", documentId: "doc1" });
+assert.deepEqual(
+  a.lerEventoAssinafy({ event: "signer_rejected_document", object: { id: "doc1", type: "Document" } }),
+  { tipo: "recusado", documentId: "doc1" },
+);
+assert.equal(a.lerEventoAssinafy({ event: "signer_viewed_document", object: { id: "doc1", type: "Document" } }), null);
+assert.equal(a.lerEventoAssinafy({ event: "document_ready", object: { id: "s1", type: "Signer" } }), null);
+assert.equal(a.lerEventoAssinafy(null), null);
+
 console.log("verify:contrato ok");

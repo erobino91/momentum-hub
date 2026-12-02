@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { exigirAgencia } from "@/lib/agencia";
 import { paraNumero } from "@/lib/numero";
 import { SERVICOS, erroFaixas, linhaServico, type Faixa } from "@/lib/contrato";
+import { enviarParaAssinatura } from "@/lib/contrato-envio";
 
 function voltar(params: Record<string, string>): never {
   revalidatePath("/agencia/contratos");
@@ -83,5 +84,13 @@ export async function cancelarContrato(f: FormData) {
     .eq("id", texto(f, "id"))
     .in("status", ["aguardando_cliente", "preenchido"]);
   if (error) voltar({ erro: error.message });
+  voltar({ ok: "1" });
+}
+
+/** Reenvia ao Assinafy um contrato cujo envio falhou. */
+export async function reenviarContrato(f: FormData) {
+  await exigirAgencia();
+  const r = await enviarParaAssinatura(texto(f, "id"));
+  if (!r.ok) voltar({ erro: `Envio ao Assinafy falhou: ${r.erro}` });
   voltar({ ok: "1" });
 }

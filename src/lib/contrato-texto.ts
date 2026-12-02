@@ -14,6 +14,8 @@ export const CONTRATADA = {
   cnpj: "42.281.369/0001-60",
   endereco: "Rua Silva Jardim, 535, Patrimônio de São João Batista, Olímpia/SP, CEP 15400-041",
   representante: "Luis Henrique Tomazini Fossalussa",
+  /** Onde chega o convite do Assinafy para a MMT assinar. */
+  email: "financeiro@mmtdigital.com.br",
 };
 
 /** Parágrafo com rótulo em negrito na frente ("Parágrafo primeiro –"), ou lista numerada. */

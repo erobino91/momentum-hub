@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { clienteSecreto } from "@/lib/supabase/secreto";
+import { enviarParaAssinatura } from "@/lib/contrato-envio";
 import {
   buscarCnpj,
   cnpjValido,
@@ -77,7 +78,7 @@ export async function confirmarDados(f: FormData) {
 
   const { data: atual } = await clienteSecreto()
     .from("contratos")
-    .select("cnpj")
+    .select("id, cnpj")
     .eq("token", token)
     .maybeSingle();
   if (!atual?.cnpj) voltar(token, "Busque o CNPJ da empresa primeiro.");
@@ -91,5 +92,7 @@ export async function confirmarDados(f: FormData) {
     status: "preenchido",
     preenchido_em: new Date().toISOString(),
   });
+  // Falhou o envio? O cliente não precisa saber: a agência vê o erro e reenvia.
+  await enviarParaAssinatura(atual.id).catch(() => null);
   voltar(token);
 }
