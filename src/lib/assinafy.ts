@@ -79,7 +79,11 @@ export async function subirDocumento(pdf: Uint8Array<ArrayBuffer>, nomeArquivo: 
  * documento aceita um pedido só — repetir responde 400 sem cobrar, e aí quem
  * chama confere o status do documento.
  */
-export async function pedirAssinaturas(documentId: string, signatarios: Signatario[]) {
+export async function pedirAssinaturas(
+  documentId: string,
+  signatarios: Signatario[],
+  mensagem = "Contrato de prestação de serviços de marketing digital com a Momentum Digital.",
+) {
   const ids = [];
   for (const s of signatarios) ids.push(await garantirSignatario(s));
   await assinafy(`/documents/${documentId}/assignments`, {
@@ -87,7 +91,7 @@ export async function pedirAssinaturas(documentId: string, signatarios: Signatar
     body: JSON.stringify({
       method: "virtual",
       signers: ids.map((id) => ({ id, verification_method: "Email", notification_methods: ["Email"] })),
-      message: "Contrato de prestação de serviços de marketing digital com a Momentum Digital.",
+      message: mensagem,
     }),
   });
 }

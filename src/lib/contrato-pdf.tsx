@@ -14,6 +14,10 @@ import { descreverValores, type Faixa } from "./contrato";
 Font.registerHyphenationCallback((palavra) => [palavra]);
 
 export type ContratoPdf = {
+  /** `aditivo`: termo aditivo a um contrato assinado; `inicio` = a partir de quando vale. */
+  tipo?: string;
+  /** Data em que o contrato original foi assinado (só no aditivo). */
+  origem_assinado_em?: string | null;
   servicos: string[];
   inicio: string;
   prazo_meses: number;
@@ -105,18 +109,40 @@ function Tabela({ linhas }: { linhas: [string, string][] }) {
 function Rodape() {
   return (
     <View style={s.rodape} fixed>
-      <Text>Contrato de Prestação de Serviços de Marketing Digital — {CONTRATADA.fantasia}</Text>
+      <Text>Prestação de Serviços de Marketing Digital — {CONTRATADA.fantasia}</Text>
       <Text render={({ pageNumber, totalPages }) => `${pageNumber}/${totalPages}`} />
     </View>
   );
 }
 
+/** As cláusulas do termo aditivo: o novo Anexo I vale a partir da data; o resto fica. */
+function clausulasAditivo(c: ContratoPdf) {
+  return [
+    {
+      titulo: "Cláusula 1ª – Do objeto",
+      blocos: [
+        { texto: `A partir de ${dataBR(c.inicio)}, o Anexo I do contrato passa a vigorar com a redação do Anexo I deste termo, que substitui integralmente a anterior. Na mesma data começa um novo período de vigência (Cláusula 4ª do contrato), com o prazo definido no novo Anexo I.` },
+      ],
+    },
+    {
+      titulo: "Cláusula 2ª – Da ratificação",
+      blocos: [
+        { texto: "Permanecem em vigor, sem alteração, todas as demais cláusulas do contrato, que as partes ratificam." },
+      ],
+    },
+  ];
+}
+
 export function DocumentoContrato({ c }: { c: ContratoPdf }) {
   const razao = c.razao_social ?? VAZIO;
+  const aditivo = c.tipo === "aditivo";
+  const clausulas = aditivo ? clausulasAditivo(c) : CLAUSULAS;
   return (
-    <Document title="Contrato de Prestação de Serviços de Marketing Digital" author={CONTRATADA.fantasia} language="pt-BR">
+    <Document title={aditivo ? "Termo Aditivo — Marketing Digital" : "Contrato de Prestação de Serviços de Marketing Digital"} author={CONTRATADA.fantasia} language="pt-BR">
       <Page size="A4" style={s.pagina}>
-        <Text style={s.titulo}>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE MARKETING DIGITAL</Text>
+        <Text style={s.titulo}>
+          {aditivo ? "TERMO ADITIVO AO CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE MARKETING DIGITAL" : "CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE MARKETING DIGITAL"}
+        </Text>
 
         <Text style={s.p}>
           Pelo presente instrumento particular, de um lado <Text style={s.b}>{razao}</Text>, inscrita no CNPJ sob
@@ -131,12 +157,21 @@ export function DocumentoContrato({ c }: { c: ContratoPdf }) {
           <Text style={s.b}>{CONTRATADA.cnpj}</Text>, com sede na {CONTRATADA.endereco}, doravante denominada{" "}
           <Text style={s.b}>CONTRATADA</Text>;
         </Text>
-        <Text style={s.p}>
-          Têm entre si justo e contratado o que segue. O <Text style={s.b}>Anexo I</Text> é parte integrante deste
-          contrato e, no que tratar de forma diferente, prevalece sobre as cláusulas abaixo.
-        </Text>
+        {aditivo ? (
+          <Text style={s.p}>
+            Têm entre si justo e acordado o presente Termo Aditivo ao contrato de prestação de serviços de marketing
+            digital firmado entre as partes
+            {c.origem_assinado_em ? ` e assinado em ${dataBR(c.origem_assinado_em.slice(0, 10))}` : ""}, nos termos
+            abaixo.
+          </Text>
+        ) : (
+          <Text style={s.p}>
+            Têm entre si justo e contratado o que segue. O <Text style={s.b}>Anexo I</Text> é parte integrante deste
+            contrato e, no que tratar de forma diferente, prevalece sobre as cláusulas abaixo.
+          </Text>
+        )}
 
-        {CLAUSULAS.map((cl) => (
+        {clausulas.map((cl) => (
           <View key={cl.titulo}>
             <Text style={s.clausula} minPresenceAhead={40}>
               {cl.titulo.toUpperCase()}
@@ -148,7 +183,7 @@ export function DocumentoContrato({ c }: { c: ContratoPdf }) {
         ))}
 
         <View style={s.assinatura} wrap={false}>
-          <Text style={s.p}>{ASSINATURA}</Text>
+          <Text style={s.p}>{aditivo ? ASSINATURA.replace("este contrato", "este termo") : ASSINATURA}</Text>
           <Text style={s.p}>Olímpia/SP, na data da última assinatura eletrônica.</Text>
           <Text style={[s.p, { marginTop: 8 }]}>
             <Text style={s.b}>CLIENTE:</Text> {razao}, por {c.representante_nome ?? VAZIO}
@@ -162,6 +197,9 @@ export function DocumentoContrato({ c }: { c: ContratoPdf }) {
 
       <Page size="A4" style={s.pagina}>
         <Text style={s.titulo}>ANEXO I – CONDIÇÕES DO CLIENTE</Text>
+        {aditivo ? (
+          <Text style={[s.p, { textAlign: "center", marginTop: -12, marginBottom: 14 }]}>Redação dada pelo Termo Aditivo</Text>
+        ) : null}
 
         <Text style={s.subtitulo}>Dados do CLIENTE</Text>
         <Tabela
@@ -183,7 +221,7 @@ export function DocumentoContrato({ c }: { c: ContratoPdf }) {
         <Text style={s.subtitulo}>Condições comerciais</Text>
         <Tabela
           linhas={[
-            ["Início dos serviços", dataBR(c.inicio)],
+            [aditivo ? "Vigência desta redação" : "Início dos serviços", aditivo ? `A partir de ${dataBR(c.inicio)}` : dataBR(c.inicio)],
             ["Prazo de cada período (Cláusula 4ª)", meses(c.prazo_meses)],
             ["Valor mensal", descreverValores(c.valores)],
             ["Dia de vencimento", `Todo dia ${c.dia_vencimento}`],

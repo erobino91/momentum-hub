@@ -102,3 +102,68 @@ export async function criarClienteDoContrato(db: SupabaseClient, contratoId: str
   if (eFim) throw eFim;
   return orgId;
 }
+
+/**
+ * Termo aditivo assinado → cobrança atualizada a partir da data dele: dia,
+ * forma de pagamento e valores. Os valores marcados para depois dessa data (o
+ * resto de um escalonado antigo) saem e entram as faixas do aditivo. Cobrança
+ * já gerada não muda — ela congela o valor quando nasce.
+ *
+ * Idempotente pelo `org_id` do aditivo, gravado no fim.
+ */
+export async function aplicarAditivo(db: SupabaseClient, aditivoId: string) {
+  const { data: a, error } = await db
+    .from("contratos")
+    .select("id, org_id, origem_id, inicio, dia_vencimento, forma_pagamento, valores, assinado_em")
+    .eq("id", aditivoId)
+    .single<{ id: string; org_id: string | null; origem_id: string; inicio: string; dia_vencimento: number; forma_pagamento: string; valores: Faixa[]; assinado_em: string | null }>();
+  if (error) throw error;
+  if (a.org_id) return a.org_id;
+
+  const { data: origem } = await db.from("contratos").select("org_id").eq("id", a.origem_id).single();
+  const orgId: string | null = origem?.org_id ?? null;
+  if (!orgId) throw new Error("O contrato original ainda não tem empresa no portal.");
+
+  const { data: cob, error: eCob } = await db
+    .from("billing_contracts")
+    .select("id, observacao")
+    .eq("org_id", orgId)
+    .single();
+  if (eCob) throw new Error("A empresa não tem cadastro de cobrança.");
+
+  const br = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
+  const nota = `Termo aditivo assinado em ${br(a.assinado_em ?? new Date().toISOString())}, vale a partir de ${br(a.inicio)}.`;
+  const { error: eUp } = await db
+    .from("billing_contracts")
+    .update({
+      situacao: "ativo",
+      dia_vencimento: a.dia_vencimento,
+      forma_pagamento: a.forma_pagamento,
+      observacao: [cob.observacao, nota].filter(Boolean).join(" "),
+    })
+    .eq("id", cob.id);
+  if (eUp) throw eUp;
+
+  const novos = valoresDatados(a.inicio, a.valores);
+  const { error: eDel } = await db
+    .from("billing_values")
+    .delete()
+    .eq("contract_id", cob.id)
+    .gte("vigente_desde", novos[0].vigente_desde);
+  if (eDel) throw eDel;
+  const { error: eVal } = await db
+    .from("billing_values")
+    .insert(novos.map((v) => ({ contract_id: cob.id, ...v })));
+  if (eVal) throw eVal;
+
+  const { error: eFim } = await db.from("contratos").update({ org_id: orgId, erro_envio: null }).eq("id", a.id);
+  if (eFim) throw eFim;
+  return orgId;
+}
+
+/** O que fazer quando um contrato do hub fica assinado: cliente novo ou aditivo. */
+export async function concluirAssinado(db: SupabaseClient, id: string) {
+  const { data, error } = await db.from("contratos").select("tipo").eq("id", id).single();
+  if (error) throw error;
+  return data.tipo === "aditivo" ? aplicarAditivo(db, id) : criarClienteDoContrato(db, id);
+}

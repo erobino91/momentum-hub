@@ -4,23 +4,21 @@ import { createClient } from "@/lib/supabase/server";
 import { AgenciaShell } from "@/components/shell";
 import { CopiarLink } from "@/components/agencia/copiar-link";
 import {
-  AreaTexto,
   Aviso,
   BotaoEnviar,
   Campo,
   Cartao,
   Entrada,
-  Selecao,
   Selo,
   Tabela,
   Vazio,
   botaoEstilo,
-  opcaoEstilo,
   tdEstilo,
   thEstilo,
   type TomSelo,
 } from "@/components/ui";
-import { SERVICOS, descreverValores, type Faixa } from "@/lib/contrato";
+import { descreverValores, type Faixa } from "@/lib/contrato";
+import { CamposTermos } from "./campos-termos";
 import { cancelarContrato, criarContrato, criarEmpresaDoContrato, reenviarContrato } from "./actions";
 
 export const metadata = { title: "Contratos" };
@@ -37,6 +35,7 @@ type Linha = {
   created_at: string;
   erro_envio: string | null;
   org_id: string | null;
+  tipo: string;
 };
 
 const STATUS: Record<string, { rotulo: string; tom: TomSelo }> = {
@@ -61,7 +60,7 @@ export default async function ContratosPage({
 
   const { data } = await supabase
     .from("contratos")
-    .select("id, token, status, nome, razao_social, valores, inicio, created_at, erro_envio, org_id")
+    .select("id, token, status, nome, razao_social, valores, inicio, created_at, erro_envio, org_id, tipo")
     .order("created_at", { ascending: false })
     .returns<Linha[]>();
   const contratos = data ?? [];
@@ -76,6 +75,9 @@ export default async function ContratosPage({
     <AgenciaShell secao="contratos" migalha={[{ rotulo: "Contratos" }]} titulo="Contratos">
       <div className="flex flex-col gap-6">
         {searchParams.erro ? <Aviso tom="erro">{searchParams.erro}</Aviso> : null}
+        {searchParams.ok === "aditivo" ? (
+          <Aviso tom="ok">Aditivo enviado para assinatura. Quando os dois assinarem, a cobrança é atualizada sozinha.</Aviso>
+        ) : null}
         {novo ? (
           <Aviso tom="ok">
             <span className="flex flex-wrap items-center gap-3">
@@ -92,7 +94,7 @@ export default async function ContratosPage({
                 <tr>
                   <th className={thEstilo}>Cliente</th>
                   <th className={thEstilo}>Valor</th>
-                  <th className={thEstilo}>Início</th>
+                  <th className={thEstilo}>Início / vale de</th>
                   <th className={thEstilo}>Situação</th>
                   <th className={thEstilo} />
                 </tr>
@@ -105,6 +107,7 @@ export default async function ContratosPage({
                     <tr key={c.id}>
                       <td className={tdEstilo}>
                         <span className="block font-semibold">{c.nome}</span>
+                        {c.tipo === "aditivo" ? <span className="block text-xs text-dim">Termo aditivo</span> : null}
                         {c.razao_social ? (
                           <span className="block text-xs text-dim">{c.razao_social}</span>
                         ) : null}
@@ -130,14 +133,19 @@ export default async function ContratosPage({
                             Ver PDF
                           </a>
                           {c.org_id ? (
-                            <a href={`/agencia/${c.org_id}`} className={botaoEstilo("secundario", "sm")}>
-                              Abrir empresa
-                            </a>
+                            <>
+                              <a href={`/agencia/${c.org_id}`} className={botaoEstilo("secundario", "sm")}>
+                                Abrir empresa
+                              </a>
+                              <a href={`/agencia/contratos/${c.id}/aditivo`} className={botaoEstilo("secundario", "sm")}>
+                                Termo aditivo
+                              </a>
+                            </>
                           ) : c.status === "assinado" && c.erro_envio ? (
                             <form action={criarEmpresaDoContrato}>
                               <input type="hidden" name="id" value={c.id} />
                               <BotaoEnviar tamanho="sm" pendente="Criando…">
-                                Criar empresa
+                                {c.tipo === "aditivo" ? "Aplicar aditivo" : "Criar empresa"}
                               </BotaoEnviar>
                             </form>
                           ) : null}
@@ -179,58 +187,7 @@ export default async function ContratosPage({
               <Entrada name="nome" required placeholder="Ex.: Gironda's Burger" />
             </Campo>
 
-            <fieldset className="flex flex-col gap-3">
-              <legend className="mb-1.5 text-xs font-semibold text-muted">Serviços incluídos *</legend>
-              {SERVICOS.map((s) => (
-                <div key={s.chave} className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <label className="flex min-h-10 flex-1 items-center gap-2.5 text-sm">
-                    <input type="checkbox" name={`servico_${s.chave}`} className="h-4 w-4 accent-brand" />
-                    {s.titulo}
-                  </label>
-                  {"detalhe" in s ? (
-                    <Entrada name={`detalhe_${s.chave}`} placeholder={s.detalhe} className="sm:max-w-64" aria-label={`${s.titulo}: ${s.detalhe}`} />
-                  ) : null}
-                </div>
-              ))}
-            </fieldset>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Campo rotulo="Valor mensal (R$)" ajuda="O valor cheio." obrigatorio>
-                <Entrada name="valor" inputMode="decimal" required placeholder="1.500,00" />
-              </Campo>
-              <Campo rotulo="Valor inicial (R$)" ajuda="Opcional: valor de entrada, antes do cheio.">
-                <Entrada name="valor_inicial" inputMode="decimal" placeholder="800,00" />
-              </Campo>
-              <Campo rotulo="Por quantos meses" ajuda="Só com valor inicial.">
-                <Entrada name="meses_iniciais" type="number" min={1} max={36} placeholder="3" />
-              </Campo>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-4">
-              <Campo rotulo="Início" obrigatorio>
-                <Entrada name="inicio" type="date" required />
-              </Campo>
-              <Campo rotulo="Prazo (meses)" obrigatorio>
-                <Entrada name="prazo_meses" type="number" min={1} max={36} defaultValue={3} required />
-              </Campo>
-              <Campo rotulo="Dia do vencimento" obrigatorio>
-                <Entrada name="dia_vencimento" type="number" min={1} max={31} required />
-              </Campo>
-              <Campo rotulo="Forma de pagamento">
-                <Selecao name="forma_pagamento" defaultValue="pix">
-                  <option className={opcaoEstilo} value="pix">PIX</option>
-                  <option className={opcaoEstilo} value="boleto">Boleto</option>
-                  <option className={opcaoEstilo} value="cartao">Cartão</option>
-                </Selecao>
-              </Campo>
-            </div>
-
-            <Campo rotulo="Multa por sair antes do fim do período">
-              <Entrada name="multa" defaultValue="1 (uma) mensalidade vigente" />
-            </Campo>
-            <Campo rotulo="Condições especiais" ajuda="Carência, cortesia, o que mais foi combinado. Opcional.">
-              <AreaTexto name="condicoes" rows={3} />
-            </Campo>
+            <CamposTermos rotuloInicio="Início" />
 
             <div>
               <BotaoEnviar pendente="Criando…">Criar contrato e gerar link</BotaoEnviar>

@@ -503,7 +503,11 @@ Envio que falha fica em `erro_envio` e a agência reenvia pelo botão. Assinado 
 (`src/lib/contrato-cliente.ts`): CNPJ já na cobrança = mesma empresa (atualiza); senão empresa nova pelo
 slug do nome. Falhou? `erro_envio` + botão "Criar empresa" na lista.
 
-**Fora de escopo:** termo aditivo (vem depois pelo mesmo fluxo), onboarding automático no
+**Termo aditivo (07/12):** botão "Termo aditivo" num contrato assinado → `/agencia/contratos/[id]/aditivo`
+com as condições de hoje; `tipo = 'aditivo'`, `origem_id`, dados do cliente copiados, vai direto ao Assinafy.
+Assinado → `aplicarAditivo`: dia/forma no contrato de cobrança, valores de `inicio` em diante trocados.
+
+**Fora de escopo:** onboarding automático no
 ClickUp, WhatsApp do Assinafy (pago), cliente editar o contrato.
 
 ---

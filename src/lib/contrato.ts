@@ -54,6 +54,21 @@ export function linhaServico(chave: string, detalhe?: string | null) {
   return `${s.titulo}${d ? ` (${d})` : ""}: ${s.texto}`;
 }
 
+/**
+ * O caminho de volta de `linhaServico`: as linhas gravadas num contrato viram
+ * {chave: detalhe} para o formulário do aditivo vir marcado como está hoje.
+ */
+export function servicosMarcados(linhas: string[]) {
+  const marcados: Record<string, string> = {};
+  for (const l of linhas) {
+    const s = SERVICOS.find((x) => l.startsWith(`${x.titulo}:`) || l.startsWith(`${x.titulo} (`));
+    if (!s) continue;
+    const m = l.slice(s.titulo.length).match(/^ \((.*)\):/);
+    marcados[s.chave] = m ? m[1] : "";
+  }
+  return marcados;
+}
+
 export type Faixa = { valor: number; meses: number | null };
 
 /**

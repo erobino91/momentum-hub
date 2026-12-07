@@ -43,6 +43,12 @@ assert.equal(
 );
 assert.equal(c.linhaServico("nao-existe"), null);
 
+// Aditivo vem marcado com os serviços de hoje.
+assert.deepEqual(
+  c.servicosMarcados([c.linhaServico("meta"), c.linhaServico("marketplaces", "iFood, 99Food"), "Linha que não é do catálogo"]),
+  { meta: "", marketplaces: "iFood, 99Food" },
+);
+
 // Contrato assinado → empresa: slug e valores datados.
 assert.equal(c.slugDe("Gironda's Burger"), "girondas-burger");
 assert.equal(c.slugDe("Pão & Cia — São José"), "pao-cia-sao-jose");

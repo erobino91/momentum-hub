@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { gerarPdfContrato, type ContratoPdf } from "@/lib/contrato-pdf";
 import { clienteSecreto } from "@/lib/supabase/secreto";
+import { comOrigem } from "@/lib/contrato-envio";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +18,10 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   const { data: c } = await supabase
     .from("contratos")
     .select(
-      "nome, status, servicos, inicio, prazo_meses, dia_vencimento, forma_pagamento, valores, multa, condicoes, cnpj, razao_social, nome_fantasia, endereco, representante_nome, representante_cpf, whatsapp, email",
+      "nome, status, tipo, origem_id, servicos, inicio, prazo_meses, dia_vencimento, forma_pagamento, valores, multa, condicoes, cnpj, razao_social, nome_fantasia, endereco, representante_nome, representante_cpf, whatsapp, email",
     )
     .eq("id", params.id)
-    .maybeSingle<ContratoPdf & { nome: string; status: string }>();
+    .maybeSingle<ContratoPdf & { nome: string; status: string; origem_id: string | null }>();
   if (!c) return new Response("Contrato não encontrado", { status: 404 });
 
   let pdf: Uint8Array | Buffer | null = null;
@@ -28,8 +29,8 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     const { data: blob } = await clienteSecreto().storage.from("contratos").download(`${params.id}.pdf`);
     if (blob) pdf = new Uint8Array(await blob.arrayBuffer());
   }
-  pdf ??= await gerarPdfContrato(c);
-  const arquivo = `contrato-${c.status === "assinado" ? "assinado-" : ""}${c.nome.normalize("NFD").replace(/[^\w]+/g, "-").toLowerCase()}.pdf`;
+  pdf ??= await gerarPdfContrato(await comOrigem(supabase, c));
+  const arquivo = `${c.tipo === "aditivo" ? "aditivo" : "contrato"}-${c.status === "assinado" ? "assinado-" : ""}${c.nome.normalize("NFD").replace(/[^\w]+/g, "-").toLowerCase()}.pdf`;
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",

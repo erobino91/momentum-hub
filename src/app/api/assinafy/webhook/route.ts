@@ -1,6 +1,6 @@
 import { clienteSecreto } from "@/lib/supabase/secreto";
 import { baixarAssinado, lerEventoAssinafy, webhookValido } from "@/lib/assinafy";
-import { criarClienteDoContrato } from "@/lib/contrato-cliente";
+import { concluirAssinado } from "@/lib/contrato-cliente";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     }
     if (evento.tipo === "assinado") {
       // Falhou aqui? 500: o Assinafy repete o aviso e a volta recomeça deste ponto.
-      await criarClienteDoContrato(db, c.id).catch(async (e) => {
+      await concluirAssinado(db, c.id).catch(async (e) => {
         await db.from("contratos").update({ erro_envio: `Empresa não criada: ${(e as Error).message}` }).eq("id", c.id);
         throw e;
       });
