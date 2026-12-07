@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { MODULE_KEYS } from "@/lib/modules";
-import { slugDe, valoresDatados, type Faixa } from "@/lib/contrato";
+import { servicosMarcados, slugDe, valoresDatados, type Faixa } from "@/lib/contrato";
+import { abrirOnboarding } from "@/lib/clickup";
 
 /**
  * Contrato assinado → cliente no portal: a empresa com os quatro módulos, o
@@ -98,9 +99,42 @@ export async function criarClienteDoContrato(db: SupabaseClient, contratoId: str
     );
   if (eVal) throw eVal;
 
-  const { error: eFim } = await db.from("contratos").update({ org_id: orgId, erro_envio: null }).eq("id", c.id);
+  // Empresa nova abre onboarding no ClickUp; cliente que já existia, não.
+  const { error: eFim } = await db
+    .from("contratos")
+    .update({ org_id: orgId, erro_envio: null, onboarding_clickup: doCnpj ? null : "pendente" })
+    .eq("id", c.id);
   if (eFim) throw eFim;
   return orgId;
+}
+
+/**
+ * Onboarding no ClickUp de um contrato que criou empresa nova. O id da task vai
+ * para o banco assim que ela nasce (`abrindo:<id>`), então uma volta que caiu no
+ * meio completa a mesma task em vez de abrir outra.
+ */
+export async function abrirOnboardingDoContrato(db: SupabaseClient, id: string) {
+  const { data: c, error } = await db
+    .from("contratos")
+    .select("nome, inicio, servicos, onboarding_clickup")
+    .eq("id", id)
+    .single<{ nome: string; inicio: string; servicos: string[]; onboarding_clickup: string | null }>();
+  if (error) throw error;
+  const estado = c.onboarding_clickup;
+  if (!estado || (estado !== "pendente" && !estado.startsWith("abrindo:"))) return null;
+
+  const existente = estado.startsWith("abrindo:") ? estado.slice("abrindo:".length) : null;
+  const r = await abrirOnboarding({
+    cliente: c.nome,
+    inicio: c.inicio,
+    servicos: Object.keys(servicosMarcados(c.servicos)),
+    existente,
+    aoCriar: async (taskId) => {
+      await db.from("contratos").update({ onboarding_clickup: `abrindo:${taskId}` }).eq("id", id);
+    },
+  });
+  await db.from("contratos").update({ onboarding_clickup: r.id, erro_envio: null }).eq("id", id);
+  return r;
 }
 
 /**
@@ -161,9 +195,18 @@ export async function aplicarAditivo(db: SupabaseClient, aditivoId: string) {
   return orgId;
 }
 
-/** O que fazer quando um contrato do hub fica assinado: cliente novo ou aditivo. */
+/**
+ * O que fazer quando um contrato do hub fica assinado: cliente novo (+ onboarding
+ * no ClickUp) ou aditivo. Falha no ClickUp não desfaz nada nem lança: fica em
+ * `erro_envio` e a agência abre o onboarding pelo botão da lista.
+ */
 export async function concluirAssinado(db: SupabaseClient, id: string) {
   const { data, error } = await db.from("contratos").select("tipo").eq("id", id).single();
   if (error) throw error;
-  return data.tipo === "aditivo" ? aplicarAditivo(db, id) : criarClienteDoContrato(db, id);
+  if (data.tipo === "aditivo") return aplicarAditivo(db, id);
+  const orgId = await criarClienteDoContrato(db, id);
+  await abrirOnboardingDoContrato(db, id).catch(async (e) => {
+    await db.from("contratos").update({ erro_envio: `Onboarding não aberto no ClickUp: ${(e as Error).message}` }).eq("id", id);
+  });
+  return orgId;
 }

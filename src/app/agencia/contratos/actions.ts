@@ -7,7 +7,7 @@ import { exigirAgencia } from "@/lib/agencia";
 import { paraNumero } from "@/lib/numero";
 import { SERVICOS, erroFaixas, linhaServico, type Faixa } from "@/lib/contrato";
 import { enviarParaAssinatura } from "@/lib/contrato-envio";
-import { concluirAssinado } from "@/lib/contrato-cliente";
+import { abrirOnboardingDoContrato, concluirAssinado } from "@/lib/contrato-cliente";
 import { clienteSecreto } from "@/lib/supabase/secreto";
 
 function voltar(params: Record<string, string>): never {
@@ -172,5 +172,19 @@ export async function criarEmpresaDoContrato(f: FormData) {
     voltar({ erro: `Não deu para criar a empresa: ${(e as Error).message}` });
   }
   revalidatePath("/agencia");
+  voltar({ ok: "1" });
+}
+
+/** Onboarding no ClickUp que não abriu na assinatura: tenta de novo (completa o que faltou). */
+export async function abrirOnboardingAgora(f: FormData) {
+  await exigirAgencia();
+  const db = clienteSecreto();
+  const id = texto(f, "id");
+  try {
+    await abrirOnboardingDoContrato(db, id);
+  } catch (e) {
+    await db.from("contratos").update({ erro_envio: `Onboarding não aberto no ClickUp: ${(e as Error).message}` }).eq("id", id);
+    voltar({ erro: `Não deu para abrir o onboarding: ${(e as Error).message}` });
+  }
   voltar({ ok: "1" });
 }

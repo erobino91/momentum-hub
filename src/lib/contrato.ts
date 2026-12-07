@@ -35,9 +35,16 @@ export const SERVICOS = [
     detalhe: "Ferramenta",
   },
   {
+    chave: "gmn",
+    titulo: "Gestão do Google Meu Negócio",
+    texto: "perfil, fotos, avaliações e postagens.",
+  },
+  {
     chave: "ofertas",
-    titulo: "Planejamento de ofertas e calendário promocional",
-    texto: "mensal.",
+    titulo: "Conteúdo e ofertas",
+    texto: "perfil, postagens, planejamento de ofertas e calendário promocional mensal.",
+    // Como saía nos contratos até 07/12/2026 — o aditivo precisa reconhecer.
+    antigo: "Planejamento de ofertas e calendário promocional",
   },
   {
     chave: "relatorio",
@@ -61,9 +68,11 @@ export function linhaServico(chave: string, detalhe?: string | null) {
 export function servicosMarcados(linhas: string[]) {
   const marcados: Record<string, string> = {};
   for (const l of linhas) {
-    const s = SERVICOS.find((x) => l.startsWith(`${x.titulo}:`) || l.startsWith(`${x.titulo} (`));
+    const titulos = (x: (typeof SERVICOS)[number]) => ["antigo" in x ? x.antigo : null, x.titulo].filter(Boolean) as string[];
+    const s = SERVICOS.find((x) => titulos(x).some((t) => l.startsWith(`${t}:`) || l.startsWith(`${t} (`)));
     if (!s) continue;
-    const m = l.slice(s.titulo.length).match(/^ \((.*)\):/);
+    const titulo = titulos(s).find((t) => l.startsWith(t))!;
+    const m = l.slice(titulo.length).match(/^ \((.*)\):/);
     marcados[s.chave] = m ? m[1] : "";
   }
   return marcados;

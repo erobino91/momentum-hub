@@ -48,6 +48,7 @@ assert.deepEqual(
   c.servicosMarcados([c.linhaServico("meta"), c.linhaServico("marketplaces", "iFood, 99Food"), "Linha que não é do catálogo"]),
   { meta: "", marketplaces: "iFood, 99Food" },
 );
+assert.deepEqual(c.servicosMarcados(["Planejamento de ofertas e calendário promocional: mensal."]), { ofertas: "" }); // texto antigo
 
 // Contrato assinado → empresa: slug e valores datados.
 assert.equal(c.slugDe("Gironda's Burger"), "girondas-burger");
@@ -84,5 +85,14 @@ assert.deepEqual(
 assert.equal(a.lerEventoAssinafy({ event: "signer_viewed_document", object: { id: "doc1", type: "Document" } }), null);
 assert.equal(a.lerEventoAssinafy({ event: "document_ready", object: { id: "s1", type: "Signer" } }), null);
 assert.equal(a.lerEventoAssinafy(null), null);
+
+// Onboarding no ClickUp: texto do modelo sem o aviso, datas e mapa de serviços.
+const cu = await import("../src/lib/clickup.ts");
+const NL = String.fromCharCode(10);
+const modeloTxt = ["> **Modelo — não duplicar.** x", "> segue", "", "**A regra:** y", "> citação no meio fica"].join(NL);
+assert.equal(cu.semAvisoDeModelo(modeloTxt), ["**A regra:** y", "> citação no meio fica"].join(NL));
+assert.equal(cu.semAvisoDeModelo("sem aviso"), "sem aviso");
+assert.equal(new Date(cu.diaEmMs("2026-12-07", 90)).toISOString().slice(0, 10), "2027-03-07");
+for (const s of c.SERVICOS) if (s.chave !== "relatorio") assert.ok(cu.SUBTASK_DO_SERVICO[s.chave], `serviço ${s.chave} sem subtask no onboarding`);
 
 console.log("verify:contrato ok");

@@ -507,8 +507,13 @@ slug do nome. Falhou? `erro_envio` + botão "Criar empresa" na lista.
 com as condições de hoje; `tipo = 'aditivo'`, `origem_id`, dados do cliente copiados, vai direto ao Assinafy.
 Assinado → `aplicarAditivo`: dia/forma no contrato de cobrança, valores de `inicio` em diante trocados.
 
-**Fora de escopo:** onboarding automático no
-ClickUp, WhatsApp do Assinafy (pago), cliente editar o contrato.
+**Onboarding no ClickUp (07/12):** contrato que cria empresa nova → `abrirOnboardingDoContrato`
+(`src/lib/clickup.ts`, chave `CLICKUP_API_TOKEN`): cria a tag do cliente, `[CLIENTE] Onboarding` com as subtasks
+dos serviços (mapa `SUBTASK_DO_SERVICO`) + calendário, e a recapitulação 90 dias em Mensal. Textos lidos dos
+modelos no ClickUp. `contratos.onboarding_clickup`: pendente → abrindo:<id> → <id>. Falhou → botão "Abrir onboarding".
+Serviços do contrato ganharam GMN; "ofertas" virou "Conteúdo e ofertas".
+
+**Fora de escopo:** WhatsApp do Assinafy (pago), cliente editar o contrato.
 
 ---
 
