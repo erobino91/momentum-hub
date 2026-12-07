@@ -476,7 +476,7 @@ Quem avisa o cliente da cobrança é o próprio ASAAS (notificações configurad
 **Fora de escopo:** o cliente ver a mensalidade no portal, cron de geração, atualizar
 e-mail/WhatsApp de cliente que já existe no ASAAS, estorno.
 
-### Contrato automático — Assinafy (02/12/2026: Fases 1–3 no ar)
+### Contrato automático — Assinafy (Fases 1–4 no ar, 07/12/2026)
 Do "fechou" ao cliente no portal sem digitar nada duas vezes. O texto do contrato é o modelo
 MMT (base fixa + Anexo I; fonte editável no Claude Docs) e fica **travado no hub**: mudou o
 modelo, muda `src/lib/contrato-texto.ts`. Assinatura pelo Assinafy (plano Basic: 10 docs/mês,
@@ -499,7 +499,9 @@ API, token por e-mail grátis, 1 webhook). Chave em `ASSINAFY_API_KEY` + `ASSINA
 
 Webhook registrado no Assinafy (id `105626260869c6f2703d9b0ada66`, eventos `document_ready`,
 `signer_rejected_document`, `user_rejected_document`). A MMT assina por `financeiro@mmtdigital.com.br`.
-Envio que falha fica em `erro_envio` e a agência reenvia pelo botão.
+Envio que falha fica em `erro_envio` e a agência reenvia pelo botão. Assinado → `criarClienteDoContrato`
+(`src/lib/contrato-cliente.ts`): CNPJ já na cobrança = mesma empresa (atualiza); senão empresa nova pelo
+slug do nome. Falhou? `erro_envio` + botão "Criar empresa" na lista.
 
 **Fora de escopo:** termo aditivo (vem depois pelo mesmo fluxo), onboarding automático no
 ClickUp, WhatsApp do Assinafy (pago), cliente editar o contrato.

@@ -93,6 +93,34 @@ export function descreverValores(faixas: Faixa[]) {
     .join("; ");
 }
 
+export function slugDe(nome: string) {
+  return (
+    nome
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/['’]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "cliente"
+  );
+}
+
+/**
+ * Faixas do Anexo I → linhas de `billing_values`. A cobrança do mês pega o valor
+ * vigente no vencimento; cada faixa vale a partir do dia 1 do seu primeiro mês
+ * (mês 1 = mês do início), então o 4º mês cai no valor cheio qualquer que seja o
+ * dia de vencimento.
+ */
+export function valoresDatados(inicio: string, faixas: Faixa[]) {
+  const [ano, mes] = inicio.split("-").map(Number);
+  let desloc = 0;
+  return faixas.map((f) => {
+    const d = new Date(Date.UTC(ano, mes - 1 + desloc, 1)).toISOString().slice(0, 10);
+    desloc += f.meses ?? 0;
+    return { valor: f.valor, vigente_desde: d };
+  });
+}
+
 export const soDigitos = (s: string) => s.replace(/\D/g, "");
 
 function dv(base: string, pesoInicial: number, volta: boolean) {

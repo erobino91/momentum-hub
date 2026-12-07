@@ -43,6 +43,17 @@ assert.equal(
 );
 assert.equal(c.linhaServico("nao-existe"), null);
 
+// Contrato assinado → empresa: slug e valores datados.
+assert.equal(c.slugDe("Gironda's Burger"), "girondas-burger");
+assert.equal(c.slugDe("Pão & Cia — São José"), "pao-cia-sao-jose");
+assert.equal(c.slugDe("!!!"), "cliente");
+// Início 15/12/2026, R$800 por 3 meses: dez, jan, fev a 800; março em diante 1.500.
+assert.deepEqual(c.valoresDatados("2026-12-15", [{ valor: 800, meses: 3 }, { valor: 1500, meses: null }]), [
+  { valor: 800, vigente_desde: "2026-12-01" },
+  { valor: 1500, vigente_desde: "2027-03-01" },
+]);
+assert.deepEqual(c.valoresDatados("2027-01-31", [{ valor: 900, meses: null }]), [{ valor: 900, vigente_desde: "2027-01-01" }]);
+
 // Webhook do Assinafy: assinatura Standard Webhooks e o que cada evento muda.
 const { createHmac } = await import("node:crypto");
 const a = await import("../src/lib/assinafy.ts");

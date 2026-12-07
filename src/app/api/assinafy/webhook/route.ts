@@ -1,11 +1,13 @@
 import { clienteSecreto } from "@/lib/supabase/secreto";
 import { baixarAssinado, lerEventoAssinafy, webhookValido } from "@/lib/assinafy";
+import { criarClienteDoContrato } from "@/lib/contrato-cliente";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Volta do Assinafy. Assinado (`document_ready`) → guarda o PDF certificado no
- * bucket privado `contratos` e marca o contrato; recusado → marca recusado.
+ * bucket privado `contratos`, marca o contrato e cria o cliente no portal
+ * (empresa, módulos, cobrança); recusado → marca recusado.
  *
  * Resposta: 401 sem assinatura válida; 500 quando a gravação falha (o Assinafy
  * tenta de novo até 6 vezes); 200 no resto — evento que não interessa também,
@@ -35,14 +37,14 @@ export async function POST(req: Request) {
   const db = clienteSecreto();
   const { data: c } = await db
     .from("contratos")
-    .select("id, status")
+    .select("id, status, org_id")
     .eq("assinafy_document_id", evento.documentId)
-    .maybeSingle<{ id: string; status: string }>();
+    .maybeSingle<{ id: string; status: string; org_id: string | null }>();
   // Documento que não é contrato do hub (subido à mão no painel): nada a fazer.
-  if (!c || c.status === "assinado") return new Response("ok");
+  if (!c || (c.status === "assinado" && c.org_id)) return new Response("ok");
 
   try {
-    if (evento.tipo === "assinado") {
+    if (evento.tipo === "assinado" && c.status !== "assinado") {
       const pdf = await baixarAssinado(evento.documentId);
       const up = await db.storage
         .from("contratos")
@@ -53,6 +55,13 @@ export async function POST(req: Request) {
         .update({ status: "assinado", assinado_em: new Date().toISOString() })
         .eq("id", c.id);
       if (error) throw error;
+    }
+    if (evento.tipo === "assinado") {
+      // Falhou aqui? 500: o Assinafy repete o aviso e a volta recomeça deste ponto.
+      await criarClienteDoContrato(db, c.id).catch(async (e) => {
+        await db.from("contratos").update({ erro_envio: `Empresa não criada: ${(e as Error).message}` }).eq("id", c.id);
+        throw e;
+      });
     } else {
       const { error } = await db
         .from("contratos")

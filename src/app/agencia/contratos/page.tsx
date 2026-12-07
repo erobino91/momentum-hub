@@ -21,7 +21,7 @@ import {
   type TomSelo,
 } from "@/components/ui";
 import { SERVICOS, descreverValores, type Faixa } from "@/lib/contrato";
-import { cancelarContrato, criarContrato, reenviarContrato } from "./actions";
+import { cancelarContrato, criarContrato, criarEmpresaDoContrato, reenviarContrato } from "./actions";
 
 export const metadata = { title: "Contratos" };
 export const dynamic = "force-dynamic";
@@ -36,6 +36,7 @@ type Linha = {
   inicio: string;
   created_at: string;
   erro_envio: string | null;
+  org_id: string | null;
 };
 
 const STATUS: Record<string, { rotulo: string; tom: TomSelo }> = {
@@ -60,7 +61,7 @@ export default async function ContratosPage({
 
   const { data } = await supabase
     .from("contratos")
-    .select("id, token, status, nome, razao_social, valores, inicio, created_at, erro_envio")
+    .select("id, token, status, nome, razao_social, valores, inicio, created_at, erro_envio, org_id")
     .order("created_at", { ascending: false })
     .returns<Linha[]>();
   const contratos = data ?? [];
@@ -112,8 +113,10 @@ export default async function ContratosPage({
                       <td className={tdEstilo}>{dataBR(c.inicio)}</td>
                       <td className={tdEstilo}>
                         <Selo tom={s.tom}>{s.rotulo}</Selo>
-                        {c.status === "preenchido" && c.erro_envio ? (
-                          <span className="mt-1 block text-xs text-danger">Envio falhou: {c.erro_envio}</span>
+                        {(c.status === "preenchido" || c.status === "assinado") && c.erro_envio && !c.org_id ? (
+                          <span className="mt-1 block text-xs text-danger">
+                            {c.status === "preenchido" ? `Envio falhou: ${c.erro_envio}` : c.erro_envio}
+                          </span>
                         ) : null}
                       </td>
                       <td className={`${tdEstilo} text-right`}>
@@ -126,6 +129,18 @@ export default async function ContratosPage({
                           >
                             Ver PDF
                           </a>
+                          {c.org_id ? (
+                            <a href={`/agencia/${c.org_id}`} className={botaoEstilo("secundario", "sm")}>
+                              Abrir empresa
+                            </a>
+                          ) : c.status === "assinado" && c.erro_envio ? (
+                            <form action={criarEmpresaDoContrato}>
+                              <input type="hidden" name="id" value={c.id} />
+                              <BotaoEnviar tamanho="sm" pendente="Criando…">
+                                Criar empresa
+                              </BotaoEnviar>
+                            </form>
+                          ) : null}
                         {aberto ? (
                           <span className="inline-flex items-center gap-2">
                             {c.status === "aguardando_cliente" ? (

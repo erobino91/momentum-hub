@@ -7,6 +7,8 @@ import { exigirAgencia } from "@/lib/agencia";
 import { paraNumero } from "@/lib/numero";
 import { SERVICOS, erroFaixas, linhaServico, type Faixa } from "@/lib/contrato";
 import { enviarParaAssinatura } from "@/lib/contrato-envio";
+import { criarClienteDoContrato } from "@/lib/contrato-cliente";
+import { clienteSecreto } from "@/lib/supabase/secreto";
 
 function voltar(params: Record<string, string>): never {
   revalidatePath("/agencia/contratos");
@@ -92,5 +94,20 @@ export async function reenviarContrato(f: FormData) {
   await exigirAgencia();
   const r = await enviarParaAssinatura(texto(f, "id"));
   if (!r.ok) voltar({ erro: `Envio ao Assinafy falhou: ${r.erro}` });
+  voltar({ ok: "1" });
+}
+
+/** Contrato assinado cuja empresa não foi criada (o erro aparece na lista): tenta de novo. */
+export async function criarEmpresaDoContrato(f: FormData) {
+  await exigirAgencia();
+  const db = clienteSecreto();
+  const id = texto(f, "id");
+  try {
+    await criarClienteDoContrato(db, id);
+  } catch (e) {
+    await db.from("contratos").update({ erro_envio: `Empresa não criada: ${(e as Error).message}` }).eq("id", id);
+    voltar({ erro: `Não deu para criar a empresa: ${(e as Error).message}` });
+  }
+  revalidatePath("/agencia");
   voltar({ ok: "1" });
 }
