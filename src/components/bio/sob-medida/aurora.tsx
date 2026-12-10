@@ -158,12 +158,12 @@ export function AuroraBio({ slug, rotulos, agoraInicial }: PropsSobMedida) {
                   </div>
                   <img
                     className={s.cartaoFoto}
-                    style={{ objectPosition: "50% 35%" }}
-                    src="/bio/aurora/rodizio.jpg"
+                    style={{ objectPosition: "50% 45%" }}
+                    src="/bio/aurora/rodizio-pizza.jpg"
                     width={900}
-                    height={1600}
+                    height={600}
                     loading="lazy"
-                    alt="O dono do Aurora com as pizzas do rodízio"
+                    alt="Pizza com cebola roxa e azeitonas"
                   />
                   <p className={s.cartaoTexto}>
                     10 pizzas salgadas, 3 doces, 2 tipos de espaguete, refri, água e 1 sundae por
