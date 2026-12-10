@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { paginaSobMedida, type PaginaSobMedida } from "@/lib/bio/sob-medida";
 import { clienteSecreto } from "@/lib/supabase/secreto";
 import {
   botaoNoAr,
@@ -64,6 +65,35 @@ export const carregarPaginaPublica = cache(async function carregarPaginaPublica(
       .filter((b) => botaoNoAr(b))
       .map((b) => ({ id: b.id, label: b.label, icon: b.icon, destaque: b.destaque })),
   };
+});
+
+/**
+ * A página sob medida do slug, se houver uma (`src/lib/bio/sob-medida`) e a
+ * linha de `link_pages` estiver no ar. Nulo = segue para o renderer antigo.
+ * É uma consulta pequena por visita — o desenho e os links não vêm do banco.
+ *
+ * `BIO_PREVIA_RASCUNHO=1` mostra a página ainda em rascunho, para conferir o
+ * desenho antes de ir ao ar — e só fora da Vercel (`VERCEL` ausente), para a
+ * variável nunca publicar um rascunho por engano. Na prévia não há Pixel.
+ */
+export const carregarSobMedida = cache(async function carregarSobMedida(
+  slug: string,
+): Promise<{ dados: PaginaSobMedida; pixelId: string | null } | null> {
+  const dados = paginaSobMedida(slug);
+  if (!dados) return null;
+
+  // Sempre do banco, sem o cache de 60s: ligar ou tirar a bio do ar vale na hora.
+  const { data: linha } = await clienteSecreto({ semCache: true })
+    .from("link_pages")
+    .select("pixel_id, active")
+    .eq("slug", dados.slug)
+    .maybeSingle<{ pixel_id: string | null; active: boolean }>();
+
+  if (!linha) return null;
+  if (linha.active) return { dados, pixelId: linha.pixel_id };
+
+  const previa = process.env.BIO_PREVIA_RASCUNHO === "1" && !process.env.VERCEL;
+  return previa ? { dados, pixelId: null } : null;
 });
 
 /** Snippet oficial do Pixel + o `event_id` que a CAPI vai repetir. */

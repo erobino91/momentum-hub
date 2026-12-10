@@ -1,0 +1,196 @@
+/*
+ * Bio da Aurora — a direção "D · Híbrida" do quadro de design: estrutura da A
+ * (creme, serifa), foto de fundo da C e o seletor de dias da B. Cores da marca:
+ * coral #F26D4E (logo e CW) e terracota; contraste conferido para 4,5:1.
+ */
+
+.pagina {
+  min-height: 100vh;
+  background: #fbf3ea;
+  color: #2b1a12;
+  font-family: var(--aurora-texto), system-ui, sans-serif;
+}
+.coluna { max-width: 480px; margin: 0 auto; overflow: hidden; background: #fbf3ea; }
+.pagina a:focus-visible,
+.pagina button:focus-visible { outline: 3px solid #b4502c; outline-offset: 3px; }
+
+/* Topo: a foto ocupa o fundo e a folha creme sobe por cima */
+.hero { position: relative; height: 440px; overflow: hidden; }
+.heroFoto {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 45%; display: block;
+  animation: zoom 14s ease-out both;
+}
+.heroSombra {
+  position: absolute; left: 0; right: 0; top: 0; height: 150px;
+  background: linear-gradient(180deg, rgba(43, 26, 18, 0.55), rgba(43, 26, 18, 0));
+}
+.heroLogo {
+  position: absolute; top: 26px; left: 50%; width: 170px; height: auto;
+  transform: translateX(-50%); display: block;
+}
+.folha { position: relative; margin-top: -32px; border-radius: 32px 32px 0 0; background: #fbf3ea; }
+.selo {
+  position: absolute; right: 20px; top: -58px; width: 96px; height: 96px; border-radius: 50%;
+  background: #f26d4e; color: #2b1a12; display: flex; align-items: center; justify-content: center;
+  text-align: center; font-size: 12px; font-weight: 700; line-height: 1.15;
+  transform: rotate(8deg); box-shadow: 0 10px 22px -8px rgba(120, 50, 20, 0.5);
+}
+
+.abertura {
+  padding: 28px 28px 0; display: flex; flex-direction: column; gap: 12px;
+  animation: sobe 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.sobretitulo { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: #6b5446; }
+.titulo {
+  margin: 0; font-family: var(--aurora-titulo), Georgia, serif; font-size: 40px; line-height: 1.02;
+  font-weight: 600; letter-spacing: -0.01em; font-variation-settings: "opsz" 144;
+}
+.titulo em { font-style: italic; font-weight: 500; color: #b4502c; }
+.chamada { margin: 0; font-size: 16px; line-height: 1.5; color: #6b5446; }
+.status {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border-radius: 999px; background: #f1e2d1; font-size: 13px; font-weight: 600;
+}
+.ponto { width: 8px; height: 8px; border-radius: 50%; background: #b4502c; }
+.pontoAberto { background: #2f7d4a; animation: pulso 2.2s infinite; }
+
+/* Reservar e chegar */
+.acoes { display: grid; gap: 10px; padding: 22px 24px 0; }
+.botao {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 20px;
+  border-radius: 18px; text-decoration: none; font-size: 17px; font-weight: 700;
+}
+.botaoPrincipal {
+  composes: botao; background: #b4502c; color: #fff8f1;
+  box-shadow: 0 12px 24px -12px rgba(180, 80, 44, 0.8);
+}
+.botaoContorno { composes: botao; border: 1.5px solid #2b1a12; color: #2b1a12; }
+.botaoTexto { flex: 1; }
+.botaoNota { font-size: 12px; font-weight: 600; }
+.botaoNotaSuave { font-size: 12px; font-weight: 600; color: #6b5446; }
+
+/* O que tem no Aurora — um dia por vez */
+.secao { padding: 40px 24px 0; }
+.secaoTopo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.subtitulo {
+  margin: 0; font-family: var(--aurora-titulo), Georgia, serif; font-size: 26px; line-height: 1.15;
+  font-weight: 600;
+}
+.espiral { flex: none; }
+.espiral path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: traco 1.8s 0.5s ease-out forwards; }
+.dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 14px; }
+.dia {
+  min-height: 52px; border: 0; border-radius: 14px; background: #f1e2d1; color: #2b1a12;
+  font: inherit; font-size: 12px; font-weight: 700; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+}
+.dia[aria-pressed="true"] { background: #2b1a12; color: #fbf3ea; }
+.diaPonto { width: 5px; height: 5px; border-radius: 50%; }
+.diaHoje .diaPonto { background: #a8452a; }
+.diaHoje[aria-pressed="true"] .diaPonto { background: #f26d4e; }
+.cartao {
+  margin-top: 12px; padding: 22px 20px; border-radius: 28px; background: #f1e2d1;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.rotulo { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: #a8452a; }
+.cartaoTopo { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.cartaoTitulo {
+  margin: 0; font-family: var(--aurora-titulo), Georgia, serif; font-size: 30px; line-height: 1.05;
+  font-weight: 600;
+}
+.preco {
+  margin: 0; font-family: var(--aurora-titulo), Georgia, serif; font-size: 38px; line-height: 1;
+  font-weight: 700; color: #c94a28; white-space: nowrap;
+}
+.cartaoFoto { width: 100%; height: 160px; object-fit: cover; border-radius: 18px; display: block; }
+.cartaoTexto { margin: 0; font-size: 15px; line-height: 1.5; color: #5c4638; }
+.pilula {
+  align-self: flex-start; display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px;
+  border-radius: 999px; background: #2b1a12; color: #fbf3ea; text-decoration: none; font-size: 15px;
+  font-weight: 700;
+}
+.almoco {
+  margin: 0; padding-top: 12px; border-top: 1px dashed rgba(43, 26, 18, 0.25); font-size: 14px;
+  color: #5c4638;
+}
+.almoco strong { color: #2b1a12; }
+
+/* Da nossa cozinha — pratos e variedade, não pizza */
+.cozinha { padding-top: 40px; }
+.cozinhaTopo { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+.linkPequeno {
+  min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700;
+  color: #a8452a; text-decoration: none;
+}
+.trilho {
+  display: flex; gap: 12px; overflow-x: auto; padding: 14px 24px 4px; scroll-snap-type: x mandatory;
+  /* sem isto o encaixe gruda a 1ª foto na borda e come a margem */
+  scroll-padding-inline: 24px;
+  scrollbar-width: none;
+}
+.trilho::-webkit-scrollbar { display: none; }
+.prato { flex: none; width: 190px; text-decoration: none; color: #2b1a12; scroll-snap-align: start; }
+.pratoFoto { width: 190px; height: 230px; object-fit: cover; border-radius: 20px; display: block; }
+.pratoNome { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; }
+
+/* Depois do parque */
+.parque {
+  padding: 40px 24px 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px;
+  align-items: center;
+}
+.parqueFoto { position: relative; }
+.parqueFoto img { width: 150px; height: 200px; object-fit: cover; border-radius: 22px; display: block; }
+.laranja { position: absolute; right: -12px; bottom: -12px; }
+.parqueTexto { display: flex; flex-direction: column; gap: 8px; }
+.kids { margin: 0; font-size: 13px; font-weight: 700; color: #a8452a; }
+
+/* Google */
+.google {
+  margin: 36px 16px 0; padding: 24px 22px; border-radius: 28px; background: #2b1a12; color: #fbf3ea;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.nota { display: flex; align-items: center; gap: 14px; }
+.notaNumero { font-family: var(--aurora-titulo), Georgia, serif; font-size: 56px; line-height: 1; font-weight: 600; }
+.notaDetalhe { display: flex; flex-direction: column; gap: 4px; }
+.estrelas { display: flex; gap: 2px; color: #f26d4e; }
+.suave { font-size: 13px; color: #e3d3c4; }
+.citacao {
+  margin: 0; font-family: var(--aurora-titulo), Georgia, serif; font-style: italic; font-size: 19px;
+  line-height: 1.35;
+}
+.linkClaro {
+  align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px;
+  font-weight: 700; color: #f58a6f; text-decoration: none;
+}
+
+/* Mais links e rodapé */
+.mais { display: grid; gap: 10px; padding: 28px 24px 0; }
+.linha {
+  display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 16px; border-radius: 16px;
+  background: #fffdf9; border: 1px solid rgba(43, 26, 18, 0.16); color: #2b1a12; text-decoration: none;
+  font-size: 16px; font-weight: 700;
+}
+.selinho {
+  padding: 4px 8px; border-radius: 999px; background: #f26d4e; color: #2b1a12; font-size: 11px;
+  font-weight: 700; white-space: nowrap;
+}
+.rodape {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 24px 36px;
+  text-align: center; font-size: 13px; color: #6b5446;
+}
+.rodapeLogo { width: 110px; height: auto; margin-bottom: 6px; display: block; }
+.credito { margin-top: 10px; font-size: 11px; }
+
+@keyframes zoom { from { transform: scale(1.08); } to { transform: none; } }
+@keyframes sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes traco { to { stroke-dashoffset: 0; } }
+@keyframes pulso {
+  0% { box-shadow: 0 0 0 0 rgba(47, 125, 74, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(47, 125, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(47, 125, 74, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroFoto, .abertura, .pontoAberto { animation: none; }
+  .espiral path { animation: none; stroke-dashoffset: 0; }
+}

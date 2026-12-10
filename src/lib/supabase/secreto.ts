@@ -11,7 +11,14 @@ import { createClient } from "@supabase/supabase-js";
  * se este módulo entrar num bundle do navegador, quebra alto em vez de vazar a
  * chave em silêncio.
  */
-export function clienteSecreto() {
+export function clienteSecreto(opcoes?: {
+  /**
+   * Fura o Data Cache do Next: toda consulta vai ao banco. Para leitura que não
+   * pode envelhecer — a bio sob medida que sai do ar tem de sair na hora, não
+   * 60s depois (e o Next ainda serve a resposta velha a mais uma visita).
+   */
+  semCache?: boolean;
+}) {
   if (typeof window !== "undefined") {
     throw new Error("clienteSecreto() é server-side. Não importar no cliente.");
   }
@@ -21,5 +28,8 @@ export function clienteSecreto() {
 
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, chave, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: opcoes?.semCache
+      ? { fetch: (url, init) => fetch(url, { ...init, cache: "no-store" }) }
+      : undefined,
   });
 }

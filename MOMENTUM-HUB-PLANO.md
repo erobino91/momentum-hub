@@ -517,6 +517,43 @@ Serviços do contrato ganharam GMN; "ofertas" virou "Conteúdo e ofertas".
 
 ---
 
+### Fase 10 — Bio sob medida (substitui o construtor) — em andamento
+O construtor (lista de botões + Vitrine por nicho) deixava toda bio com a mesma cara. Decisão do
+Luis em 10/12/2026: cada cliente ganha uma página **desenhada com a marca dele**, e mudança se pede
+no chat — não existe mais construtor. A referência foram as bios da Mennu e da Pátris; o desenho
+da Aurora (direções A/B/C e a híbrida escolhida) está no quadro de design
+`https://claude.ai/artifact/LR8kdZvVLNPJMNhRE4uRvb`.
+
+**O motor fica como está:** `link_pages` (slug, `active` = rascunho/no ar, `pixel_id`),
+`link_secrets`, `link_clicks`, o beacon `/api/bio/pv`, o relatório (que agrupa por `rotulo`) e o
+roteamento de `bio.`. Nenhuma migration.
+
+**O que entra:**
+- **Uma página por cliente, no código.** Os dados em `src/lib/bio/sob-medida/<cliente>.ts` (título,
+  descrição e os links: rótulo, destino e janela opcional) e o desenho em
+  `src/components/bio/sob-medida/<cliente>.tsx`. Fotos em `public/bio/<cliente>/`.
+- **`/b/<slug>`** mostra a página sob medida quando o slug tem uma; senão segue no renderer antigo
+  — é o que mantém a Esfirra no ar até a vez dela.
+- **Clique em `/r/<slug>/<chave>`.** O destino sai do registro no servidor, nunca da URL — senão o
+  domínio viraria um redirecionamento aberto para golpe. Grava `link_clicks` com `button_id` nulo
+  e o rótulo, e manda `BioClick` pela CAPI com o mesmo `event_id` do Pixel, igual ao `/r/<id>`.
+- **Kit mínimo:** o link rastreado e o "agora" em São Paulo, que toda página usa. Bloco visual
+  (seletor de dias, trilho de fotos) vira peça compartilhada quando o segundo cliente precisar.
+
+**Passos — cada um fecha com o gate e espera "go":**
+1. **Motor + Aurora.** Gate: `npm run build`, `npm run lint`, `npm run verify:fase3` (com as
+   checagens novas da página sob medida) local e contra produção, e prints no celular. Ir ao ar =
+   push + `active = true` na página `aurora`; o Luis troca o link da bio no Instagram. WhatsApp de
+   reserva: (17) 99732-3925.
+2. **Esfirra Mania no formato novo** — a única bio no ar pelo construtor antigo.
+3. **Apagar o construtor** (editor, Vitrine/nichos, `bio-render.tsx`, texturas do `globals.css`,
+   `link_buttons`) — só depois do passo 2.
+4. **Os outros clientes**, um por vez, quando o Luis pedir.
+
+Por cliente continua faltando o mesmo de antes: ID do Pixel e token de CAPI.
+
+---
+
 ## 7. Teste ponta a ponta (fim do projeto)
 ~~Um cliente real com dashboard + bio liberados e fila desligada → dois cards, e `fila.` na mão
 devolve 403.~~ **Escrito antes da correção da Fase 1 e não vale mais:** não existe módulo

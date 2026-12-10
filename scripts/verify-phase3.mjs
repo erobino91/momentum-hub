@@ -59,6 +59,9 @@ const emailAg = `${MARCA}-agencia@exemplo-teste.com`;
 const SENHA = "SenhaDeTeste123";
 const IP_TESTE = "198.51.100.77";
 const DESTINO = "https://example.com/promo-do-mes";
+/** Página de teste da bio sob medida — `src/lib/bio/sob-medida/verificacao.ts`. */
+const SLUG_SM = "verify-sob-medida";
+const DESTINO_SM = "https://example.com/destino-verify";
 
 let falhas = 0;
 let pulados = 0;
@@ -293,6 +296,20 @@ async function main() {
   `);
   const idPor = (rotulo) => botoes.find((b) => b.label === rotulo).id;
 
+  // Página sob medida (Fase 10). O slug é fixo — mora no registro do código,
+  // `src/lib/bio/sob-medida/verificacao.ts` —, então apaga a sobra de uma rodada
+  // que tenha morrido no meio. Nasce em rascunho; o teste liga depois.
+  await sql(`delete from public.link_pages where slug = '${SLUG_SM}';`);
+  const [orgSm] = await sql(`
+    insert into public.orgs (name, slug) values ('Bio SM ${MARCA}', '${MARCA}-sm')
+    returning id;
+  `);
+  const [{ id: pagSm }] = await sql(`
+    insert into public.link_pages (org_id, slug, title, active, pixel_id) values
+      ('${orgSm.id}', '${SLUG_SM}', 'Sob medida', false, '123456789012345')
+    returning id;
+  `);
+
   // Token de propósito inválido: serve para provar que falha de CAPI não
   // impede o redirecionamento.
   await sql(`
@@ -424,6 +441,14 @@ async function main() {
       "host bio. resolve /<slug> sem precisar de /b/",
       "raiz de bio. não abre o portal",
       "beacon de PageView não revela se o slug existe",
+      "sob medida em rascunho dá 404, na página e no clique",
+      "sob medida no ar mostra o desenho do cliente",
+      "sob medida: destino fora do HTML, link pelo desvio /r/<slug>/<chave>",
+      "sob medida: clique redireciona e grava com o rótulo",
+      "sob medida: chave fora do registro dá 404 (nem protótipo)",
+      "sob medida: link vencido volta para a bio sem gravar",
+      "host bio. resolve a página sob medida",
+      "sob medida: tirar do ar vale na hora, na página e no clique",
       "cliente vê a bio em leitura, sem editor",
       "agência vê o editor completo",
       "a action de aparência roda de fato",
@@ -563,6 +588,95 @@ async function main() {
       pvFalso.status === 204 && pvReal.status === 204,
       "beacon de PageView não revela se o slug existe",
       `inexistente ${pvFalso.status}, existente ${pvReal.status}`,
+    );
+
+    // --- bio sob medida (Fase 10) ------------------------------------------
+    // Rascunho primeiro: com a linha em `active = false` nem a página nem o
+    // clique respondem. (Servidor local subido com BIO_PREVIA_RASCUNHO=1
+    // mostraria a página — este verify roda sem a prévia.)
+    const smRascunho = await fetch(`${HUB_URL}/b/${SLUG_SM}`);
+    const smCliqueRascunho = await fetch(`${HUB_URL}/r/${SLUG_SM}/destino?e=x`, {
+      redirect: "manual",
+    });
+    checar(
+      smRascunho.status === 404 && smCliqueRascunho.status === 404,
+      "sob medida em rascunho dá 404, na página e no clique",
+      `página ${smRascunho.status}, clique ${smCliqueRascunho.status}`,
+    );
+
+    await sql(`update public.link_pages set active = true where id = '${pagSm}';`);
+    // Sem espera: a sob medida lê `active` fora do cache de 60s da página, então
+    // o rascunho consultado há pouco não segura a página ligada agora.
+
+    const sm = await fetch(`${HUB_URL}/b/${SLUG_SM}`);
+    const htmlSm = await sm.text();
+    checar(
+      sm.status === 200 && htmlSm.includes("Página de verificação"),
+      "sob medida no ar mostra o desenho do cliente",
+      `status ${sm.status}`,
+    );
+    checar(
+      !htmlSm.includes(DESTINO_SM) && htmlSm.includes(`href="/r/${SLUG_SM}/destino"`),
+      "sob medida: destino fora do HTML, link pelo desvio /r/<slug>/<chave>",
+    );
+
+    const smClique = await fetch(`${HUB_URL}/r/${SLUG_SM}/destino?e=evt-sm-${MARCA}`, {
+      redirect: "manual",
+      headers: { "user-agent": "verify-fase3/1.0", "x-forwarded-for": IP_TESTE },
+    });
+    const smGravado = await sql(`
+      select rotulo, button_id, ip_hash from public.link_clicks where page_id = '${pagSm}';
+    `);
+    checar(
+      smClique.status === 302 &&
+        smClique.headers.get("location") === DESTINO_SM &&
+        smGravado.length === 1 &&
+        smGravado[0].rotulo === "Destino do verify" &&
+        smGravado[0].button_id === null &&
+        /^[0-9a-f]{64}$/.test(smGravado[0].ip_hash ?? ""),
+      "sob medida: clique redireciona e grava com o rótulo",
+      `status ${smClique.status}, ${smGravado.length} linha(s)`,
+    );
+
+    const semChave = await fetch(`${HUB_URL}/r/${SLUG_SM}/nao-existe`, { redirect: "manual" });
+    const prototipo = await fetch(`${HUB_URL}/r/${SLUG_SM}/constructor`, { redirect: "manual" });
+    const slugPrototipo = await fetch(`${HUB_URL}/r/constructor/destino`, { redirect: "manual" });
+    checar(
+      [semChave, prototipo, slugPrototipo].every((r) => r.status === 404),
+      "sob medida: chave fora do registro dá 404 (nem protótipo)",
+      `${semChave.status}/${prototipo.status}/${slugPrototipo.status}`,
+    );
+
+    const smVencido = await fetch(`${HUB_URL}/r/${SLUG_SM}/vencido?e=x`, { redirect: "manual" });
+    const smDepois = await sql(
+      `select count(*)::int as n from public.link_clicks where page_id = '${pagSm}';`,
+    );
+    checar(
+      smVencido.status === 302 &&
+        (smVencido.headers.get("location") ?? "").endsWith(`/b/${SLUG_SM}`) &&
+        smDepois[0].n === 1,
+      "sob medida: link vencido volta para a bio sem gravar",
+      `status ${smVencido.status}, cliques ${smDepois[0].n}`,
+    );
+
+    const smHost = await pegarComHost(`/${SLUG_SM}`, HOST_BIO);
+    if (!LOCAL && smHost.status === 404) {
+      pular("host bio. resolve a página sob medida", `${HOST_BIO} ainda não aponta`);
+    } else {
+      checar(
+        smHost.status === 200 && smHost.corpo.includes("Página de verificação"),
+        "host bio. resolve a página sob medida",
+        `status ${smHost.status}`,
+      );
+    }
+
+    await sql(`update public.link_pages set active = false where id = '${pagSm}';`);
+    const smFora = await fetch(`${HUB_URL}/b/${SLUG_SM}`);
+    const smCliqueFora = await fetch(`${HUB_URL}/r/${SLUG_SM}/destino?e=x`, { redirect: "manual" });
+    checar(
+      smFora.status === 404 && smCliqueFora.status === 404,
+      "sob medida: tirar do ar vale na hora, na página e no clique",
+      `página ${smFora.status}, clique ${smCliqueFora.status}`,
     );
 
     const painelCliente = await fetch(`${HUB_URL}/bio/${pagA}`, {

@@ -168,6 +168,18 @@ ao fim de cada fase, parar, resumir e aguardar "go". Um commit por fase.
   salvar: trocar as props por baixo é outro jeito de perder o que ainda não foi gravado.
   O `verify:fase3` dispara essas actions sem JavaScript copiando **todos** os campos escondidos
   do formulário — com `useFormState` não existe mais um `$ACTION_ID` sozinho.
+- **Bio sob medida (Fase 10): uma página por cliente, no código, e o destino só no servidor.**
+  Dados e links em `src/lib/bio/sob-medida/<cliente>.ts`, desenho em
+  `src/components/bio/sob-medida/<cliente>.tsx`, fotos em `public/bio/<cliente>/`. Slug que está
+  no registro **nunca** cai no `BioRender` antigo, nem fora do ar (daria uma bio vazia). O
+  clique é `/r/<slug>/<chave>`: chave fora do registro é 404, e o lookup usa `Object.hasOwn`
+  (`/r/constructor/...` acharia o protótipo). O `/r/<id>` do construtor ficou intocado.
+- **`force-dynamic` não impede o Next 14 de guardar `fetch` numa rota de API.** O supabase-js
+  usa `fetch`, e a rota de clique guardava "esta página está no ar?" no Data Cache por um ano:
+  a página saía do rascunho e o clique seguia 404. Rota que não pode ler cache declara
+  `fetchCache = "force-no-store"`; leitura que não pode envelhecer usa
+  `clienteSecreto({ semCache: true })` (é como a sob medida lê `active`). Apagar
+  `.next/cache` não limpa: o servidor também guarda em memória — reiniciar.
 - **Lead da LP não se apaga, se descarta — e cada evento da Meta sai uma vez só.**
   `/agencia/leads` lê `lp_leads`; a situação muda pelo seletor da linha e manda para o
   Pixel da Momentum (`MMT_PIXEL_ID`/`MMT_CAPI_TOKEN`): chegada → `Lead`, proposta →
