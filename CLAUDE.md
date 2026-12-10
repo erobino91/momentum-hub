@@ -174,6 +174,8 @@ ao fim de cada fase, parar, resumir e aguardar "go". Um commit por fase.
   no registro **nunca** cai no `BioRender` antigo, nem fora do ar (daria uma bio vazia). O
   clique é `/r/<slug>/<chave>`: chave fora do registro é 404, e o lookup usa `Object.hasOwn`
   (`/r/constructor/...` acharia o protótipo). O `/r/<id>` do construtor ficou intocado.
+  **Cliente novo: seguir `docs/BIO-SOB-MEDIDA.md`** (dados, fotos, direções, hub, testes, publicar) e
+  os scripts `npm run bio:folha | bio:prints | bio:checar`.
 - **`force-dynamic` não impede o Next 14 de guardar `fetch` numa rota de API.** O supabase-js
   usa `fetch`, e a rota de clique guardava "esta página está no ar?" no Data Cache por um ano:
   a página saía do rascunho e o clique seguia 404. Rota que não pode ler cache declara

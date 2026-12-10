@@ -15,7 +15,10 @@
     "verify:fase9": "node scripts/verify-phase9.mjs",
     "verify:leads": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-leads.mjs",
     "verify:asaas": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-asaas.mjs",
-    "verify:contrato": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-contrato.mjs"
+    "verify:contrato": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-contrato.mjs",
+    "bio:prints": "node scripts/bio/prints-celular.mjs",
+    "bio:checar": "node scripts/bio/checar-sob-medida.mjs",
+    "bio:folha": "node scripts/bio/folha-fotos.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "4.9.0",

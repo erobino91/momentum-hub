@@ -541,7 +541,10 @@ roteamento de `bio.`. Nenhuma migration.
   (seletor de dias, trilho de fotos) vira peça compartilhada quando o segundo cliente precisar.
 
 **Passos — cada um fecha com o gate e espera "go":**
-1. **Motor + Aurora.** Gate: `npm run build`, `npm run lint`, `npm run verify:fase3` (com as
+1. **Motor + Aurora — NO AR em 10/12/2026** (`56e2bbf`, foto do rodízio `0e902ab`), aberto só
+   pelo `verify:fase3` oficial contra produção, travado no token de gestão vencido (401); as 12
+   checagens do `npm run bio:checar -- producao` passaram. Receita para o próximo cliente:
+   `docs/BIO-SOB-MEDIDA.md`. Gate: `npm run build`, `npm run lint`, `npm run verify:fase3` (com as
    checagens novas da página sob medida) local e contra produção, e prints no celular. Ir ao ar =
    push + `active = true` na página `aurora`; o Luis troca o link da bio no Instagram. WhatsApp de
    reserva: (17) 99732-3925.
