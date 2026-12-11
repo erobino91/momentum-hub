@@ -139,7 +139,8 @@ export function BbOncaBio({ slug, rotulos, agoraInicial }: PropsSobMedida) {
             <nav className={s.acoes} aria-label="Pedir, reservar e chegar">
               <LinkRastreado {...link("pedir")} className={s.botaoPrincipal}>
                 <IconeSacola />
-                <span className={s.botaoTexto}>Pedir agora</span>
+                {/* Fora do horário o site só mostra o cardápio: o botão diz isso. */}
+                <span className={s.botaoTexto}>{st.aberto ? "Pedir agora" : "Ver o cardápio"}</span>
                 <span className={s.botaoNota}>delivery ou retirada</span>
               </LinkRastreado>
               <div className={s.dupla}>

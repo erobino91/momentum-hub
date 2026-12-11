@@ -28,7 +28,8 @@ export const bbonca: PaginaSobMedida = {
   corTema: "#F59013",
   imagem: "/bio/bbonca/hero.jpg",
   links: {
-    pedir: { rotulo: "Pedir agora", url: SITE },
+    /** O texto muda com o horário (Pedir agora / Ver o cardápio); o destino é o mesmo. */
+    pedir: { rotulo: "Botão principal (pedir / ver cardápio)", url: SITE },
     "pedir-segunda": { rotulo: "Pedir com 20% OFF (segunda)", url: SITE },
     reservar: {
       rotulo: "Reservar mesa",

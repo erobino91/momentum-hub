@@ -80,18 +80,19 @@
   box-shadow: 0 14px 24px -14px rgba(27, 24, 21, 0.9);
 }
 .botaoTexto {
-  flex: 1; text-align: left; font-size: 17px; font-weight: 800; letter-spacing: 0.08em;
-  text-transform: uppercase;
+  flex: 1; text-align: left; font-size: 17px; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; white-space: nowrap;
 }
-.botaoNota { font-size: 12px; font-weight: 600; color: #fff6e3; }
+/* Quebra em duas linhas antes de empurrar "Ver o cardápio" para duas */
+.botaoNota { max-width: 84px; text-align: right; font-size: 12px; font-weight: 600; line-height: 1.2; color: #fff6e3; }
 .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .botaoContorno {
-  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px;
-  border-radius: 999px; box-shadow: inset 0 0 0 2px #1b1815; color: #1b1815;
-  text-decoration: none; font-size: 13px; font-weight: 800; letter-spacing: 0.06em;
-  text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px;
+  padding: 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 2px #1b1815; color: #1b1815;
+  text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: 0.03em;
+  text-transform: uppercase; white-space: nowrap;
 }
-.botaoContorno svg { width: 18px; height: 18px; flex: none; }
+.botaoContorno svg { width: 17px; height: 17px; flex: none; }
 
 /* Hoje é dia */
 .hoje { padding: 34px 22px 0; display: flex; flex-direction: column; align-items: flex-start; }
