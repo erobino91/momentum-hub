@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import type { Agora } from "@/lib/bio/sob-medida/agora";
 import { AuroraBio } from "./aurora";
 import { BbOncaBio } from "./bbonca";
+import { VillaBurguerBio } from "./villaburguer";
 import { VerificacaoBio } from "./verificacao";
 
 /**
@@ -20,6 +21,7 @@ export type PropsSobMedida = {
 const DESENHOS: Record<string, ComponentType<PropsSobMedida>> = {
   aurora: AuroraBio,
   bbonca: BbOncaBio,
+  villaburguer: VillaBurguerBio,
   "verify-sob-medida": VerificacaoBio,
 };
 

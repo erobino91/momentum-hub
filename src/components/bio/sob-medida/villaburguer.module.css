@@ -1,0 +1,150 @@
+/*
+ * Bio da Villa Burguer — design system da marca: creme #ede6d2, terracota
+ * #bc4d2c, grafite #3b3b3a, tinta #272627, dourado #e3ca83 (só moldura).
+ * Terracota como texto: nunca sobre grafite; sobre creme só ≥24px ou negrito
+ * ≥19px. Branco sobre terracota dá 5:1. Faixa sempre a -3°. Cantos retos,
+ * foto com raio 12.
+ */
+
+.pagina {
+  min-height: 100vh;
+  background: #ede6d2;
+  color: #3b3b3a;
+  font-family: var(--villa-exo), system-ui, sans-serif;
+}
+.coluna { max-width: 480px; margin: 0 auto; overflow: hidden; background: #ede6d2; padding-bottom: 8px; }
+.pagina a { -webkit-tap-highlight-color: transparent; }
+.pagina a:focus-visible { outline: 3px solid #bc4d2c; outline-offset: 3px; }
+/* No cartão grafite o terracota some (2,3:1): ali o foco é creme */
+.loja a:focus-visible { outline-color: #ede6d2; }
+
+/* Topo: o Junão de ponta a ponta, o selo da vó sai por baixo da foto */
+.hero { position: relative; aspect-ratio: 390 / 470; }
+.heroFoto {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 42%; display: block;
+}
+.selo {
+  position: absolute; left: 20px; bottom: -44px; width: 104px; height: auto; display: block;
+  filter: drop-shadow(0 8px 12px rgba(39, 38, 39, 0.3));
+  animation: chega 0.6s 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.abertura { padding: 56px 24px 0; display: flex; flex-direction: column; gap: 10px; }
+.faixa {
+  align-self: flex-start; background: #3b3b3a; padding: 10px 16px; transform: rotate(-3deg);
+  outline: 2px solid #bc4d2c; outline-offset: -6px;
+}
+.titulo {
+  margin: 0; font-size: 26px; line-height: 1.05; font-weight: 900; font-style: italic; color: #fff;
+}
+.chamada { margin: 6px 0 0; font-size: 15px; line-height: 1.4; font-weight: 600; }
+
+/* Pedir, WhatsApp, como chegar: ainda na primeira tela */
+.acoes { padding: 24px 24px 0; display: flex; flex-direction: column; gap: 12px; }
+.status { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; }
+.ponto { flex: 0 0 10px; height: 10px; border-radius: 50%; background: #bc4d2c; }
+.pontoAberto { background: #2e7d32; animation: pulso 2.2s infinite; }
+.botaoPrincipal {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 68px; padding: 10px 22px; background: #bc4d2c; color: #fff; text-decoration: none;
+  box-shadow: 0 14px 24px -16px rgba(39, 38, 39, 0.8);
+}
+.botaoTextos { display: flex; flex-direction: column; }
+.botaoTexto { font-size: 26px; font-weight: 900; font-style: italic; line-height: 1; text-transform: uppercase; }
+.botaoNota { margin-top: 4px; font-size: 12px; font-weight: 600; }
+.dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.botaoContorno {
+  min-height: 48px; display: flex; align-items: center; justify-content: center;
+  border: 2px solid #3b3b3a; color: #3b3b3a; text-decoration: none; font-size: 15px; font-weight: 800;
+}
+
+/* Primeiro pedido: carimbo e o texto ao lado */
+.desconto { margin: 40px 24px 0; display: flex; align-items: center; gap: 18px; }
+.carimbo { flex: 0 0 132px; width: 132px; height: 132px; transform: rotate(-8deg); }
+.carimboAnel { font-family: var(--villa-exo), sans-serif; font-weight: 800; font-style: italic; font-size: 11px; fill: #fff; }
+.carimboNumero { font-family: var(--villa-exo), sans-serif; font-weight: 900; font-style: italic; font-size: 30px; fill: #fff; }
+.carimboOff { font-family: var(--villa-exo), sans-serif; font-weight: 900; font-style: italic; font-size: 13px; fill: #fff; }
+.descontoTexto { margin: 0; font-size: 14px; line-height: 1.4; color: #272627; }
+
+/* Combo: o cartão inteiro é o link */
+.combo { margin: 40px 24px 0; display: block; background: #3b3b3a; color: #fff; text-decoration: none; }
+.comboFoto { width: 100%; height: 260px; object-fit: cover; object-position: 50% 60%; display: block; }
+.comboCorpo { padding: 18px 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.comboTextos { display: flex; flex-direction: column; gap: 4px; }
+.comboRotulo { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #ede6d2; }
+.comboTitulo { font-size: 20px; font-weight: 900; font-style: italic; line-height: 1.1; }
+.comboLink { font-size: 12px; text-decoration: underline; color: #ede6d2; }
+.preco { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
+.precoDe { font-size: 11px; font-weight: 700; color: #ede6d2; }
+.precoValor { font-size: 30px; font-weight: 900; font-style: italic; line-height: 1; }
+.precoValor small { font-size: 16px; font-weight: 400; font-style: normal; }
+
+/* Vitrine em grade: dois em pé, o terceiro deitado */
+.vitrine { margin: 40px 24px 0; display: flex; flex-direction: column; gap: 14px; }
+.faixaSecao { align-self: flex-start; background: #bc4d2c; padding: 8px 14px; transform: rotate(-3deg); }
+.subtitulo { margin: 0; font-size: 22px; font-weight: 900; color: #fff; text-transform: uppercase; }
+.grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.prato { display: flex; flex-direction: column; gap: 6px; color: #3b3b3a; text-decoration: none; }
+.pratoLargo { grid-column: span 2; }
+.pratoFoto {
+  width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; display: block;
+  border-radius: 12px; border: 3px solid #e3ca83; box-sizing: border-box;
+}
+.pratoLargo .pratoFoto { aspect-ratio: 16 / 9; }
+.pratoNome { font-size: 15px; font-weight: 800; font-style: italic; line-height: 1.1; }
+.pratoCategoria { font-size: 12px; font-weight: 600; color: #272627; }
+
+/* Google */
+.google { margin: 40px 24px 0; background: #fff; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; }
+.googleNota { font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.citacao { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 800; font-style: italic; color: #bc4d2c; }
+.autor { font-size: 13px; font-weight: 600; color: #272627; }
+.linkAvaliar {
+  align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center;
+  font-size: 14px; font-weight: 700; color: #3b3b3a; text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* Cartão da loja */
+.loja {
+  margin: 40px 24px 0; background: #3b3b3a; color: #ede6d2; padding: 22px 20px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.lojaTitulo { margin: 0; font-size: 26px; font-weight: 900; font-style: italic; color: #fff; }
+.endereco { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; }
+.semana { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.semana li {
+  display: flex; justify-content: space-between; padding: 5px 0; font-weight: 500;
+  border-bottom: 1px solid #5a5957;
+}
+.semana .semanaHoje { font-weight: 900; }
+.lojaBotoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.botaoCheio, .botaoClaro {
+  min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center;
+  text-decoration: none; font-size: 13px; font-weight: 800;
+}
+.botaoCheio { background: #ede6d2; color: #3b3b3a; }
+.botaoClaro { border: 2px solid #ede6d2; color: #ede6d2; }
+
+.rodape {
+  margin-top: 32px; padding-bottom: 32px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 700;
+}
+.rodapeIcone { width: 28px; height: auto; display: block; }
+.credito { margin-top: 4px; font-size: 11px; font-weight: 500; }
+
+/* Retorno ao toque */
+.botaoPrincipal:active, .botaoContorno:active, .combo:active, .prato:active,
+.botaoCheio:active, .botaoClaro:active { transform: scale(0.98); }
+.botaoPrincipal:active { background: #a8431f; }
+.botaoContorno:active { background: rgba(59, 59, 58, 0.08); }
+
+@keyframes chega { from { opacity: 0; transform: translateY(16px) rotate(-6deg); } to { opacity: 1; transform: none; } }
+@keyframes pulso {
+  0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(46, 125, 50, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selo, .pontoAberto { animation: none; }
+}
