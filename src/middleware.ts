@@ -63,6 +63,6 @@ export const config = {
      * Tudo, menos estáticos e imagens. `/api/health` fica de fora para o
      * monitoramento não bater em redirect de login.
      */
-    "/((?!_next/static|_next/image|favicon.ico|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp|pdf)$).*)",
   ],
 };

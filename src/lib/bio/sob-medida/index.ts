@@ -1,4 +1,5 @@
 import { aurora } from "./aurora";
+import { bbonca } from "./bbonca";
 import { verificacao } from "./verificacao";
 
 /**
@@ -39,6 +40,7 @@ export type PaginaSobMedida = {
 
 const PAGINAS: Record<string, PaginaSobMedida> = {
   [aurora.slug]: aurora,
+  [bbonca.slug]: bbonca,
   [verificacao.slug]: verificacao,
 };
 

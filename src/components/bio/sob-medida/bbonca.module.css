@@ -1,0 +1,316 @@
+/*
+ * Bio da BB Onça — manual "Sistema Visual v1.0" (mai/2026), mood Solar:
+ * página bone, laranja chapado como protagonista, preto de cupom. Laranja nunca
+ * como texto pequeno em fundo claro (2,2:1); ali vai a Pelagem #A65419 (5:1).
+ * Preto sobre laranja dá 7,5:1. Branco sobre laranja reprova — não usar.
+ */
+
+.pagina {
+  min-height: 100vh;
+  background: #fff6e3;
+  color: #1b1815;
+  font-family: var(--bbo-conversa), system-ui, sans-serif;
+}
+.coluna { max-width: 480px; margin: 0 auto; overflow: hidden; background: #fff6e3; }
+.pagina a:focus-visible { outline: 3px solid #1b1815; outline-offset: 3px; }
+.pagina a { -webkit-tap-highlight-color: transparent; }
+
+/* Topo: a foto da toca, a folha laranja sobe por cima */
+.hero { position: relative; height: 290px; overflow: hidden; }
+.heroFoto {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 62%; display: block;
+  animation: zoom 14s ease-out both;
+}
+.selo {
+  position: absolute; right: 12px; bottom: 40px; width: 96px; height: 96px;
+  transform: rotate(-8deg); filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+  animation: carimbo 0.6s 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.seloFundo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seloTexto {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; color: #fff6e3;
+  font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900;
+  font-size: 15px; line-height: 0.95; text-transform: uppercase;
+}
+.seloCoroa { font-size: 12px; margin-bottom: 1px; font-style: normal; color: #f59013; }
+.seloLaranja { color: #f59013; }
+.seloAno { margin-top: 3px; font-size: 9px; letter-spacing: 0.18em; color: #f59013; }
+
+/* Folha laranja: logo, rugido, botões */
+.folha {
+  position: relative; margin-top: -30px; border-radius: 30px 30px 0 0; overflow: hidden;
+  background: #f59013; color: #1b1815; padding: 26px 22px 28px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.palmeira {
+  position: absolute; width: 230px; height: 230px; right: -96px; top: 150px;
+  color: #fff6e3; opacity: 0.16; transform: rotate(18deg); pointer-events: none;
+}
+.logo { position: relative; width: 112px; height: auto; display: block; margin-bottom: 18px; }
+.oval {
+  position: relative; display: inline-block; margin: 0; padding: 4px 20px 8px;
+  border: 2px solid currentColor; border-radius: 50%;
+  font-family: var(--bbo-sussurro), cursive; font-weight: 700; font-size: 27px; line-height: 1;
+  transform: rotate(-4deg);
+}
+.titulo {
+  position: relative; margin: 6px 0 0; font-family: var(--bbo-rugido), sans-serif;
+  font-style: italic; font-weight: 900; font-size: 76px; line-height: 0.86;
+  letter-spacing: -0.02em; text-transform: uppercase;
+  animation: ruge 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.chamada {
+  position: relative; margin: 10px 0 0; max-width: 30ch; font-size: 15px; font-weight: 600;
+  line-height: 1.4;
+}
+.status {
+  position: relative; margin: 12px 0 0; display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px; background: #1b1815; color: #fff6e3;
+  font-size: 13px; font-weight: 600;
+}
+.ponto { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px #fff6e3; }
+.pontoAberto { background: #f59013; box-shadow: none; animation: pulso 2.2s infinite; }
+
+.acoes { position: relative; width: 100%; display: grid; gap: 10px; margin-top: 18px; }
+.botaoPrincipal {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 22px;
+  border-radius: 999px; background: #1b1815; color: #f59013; text-decoration: none;
+  box-shadow: 0 14px 24px -14px rgba(27, 24, 21, 0.9);
+}
+.botaoTexto {
+  flex: 1; text-align: left; font-size: 17px; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.botaoNota { font-size: 12px; font-weight: 600; color: #fff6e3; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.botaoContorno {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px;
+  border-radius: 999px; box-shadow: inset 0 0 0 2px #1b1815; color: #1b1815;
+  text-decoration: none; font-size: 13px; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.botaoContorno svg { width: 18px; height: 18px; flex: none; }
+
+/* Hoje é dia */
+.hoje { padding: 34px 22px 0; display: flex; flex-direction: column; align-items: flex-start; }
+.ovalEscuro {
+  composes: oval; color: #a65419; font-size: 24px;
+}
+.hojeDia {
+  margin: 4px 0 0; font-family: var(--bbo-rugido), sans-serif; font-style: italic;
+  font-weight: 900; font-size: 54px; line-height: 0.9; letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.cartao {
+  margin-top: 16px; width: 100%; padding: 12px 12px 18px; border-radius: 26px;
+  box-shadow: inset 0 0 0 1.5px rgba(27, 24, 21, 0.12); display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+}
+.cartaoFoto { width: 100%; height: 210px; object-fit: cover; border-radius: 18px; display: block; }
+.cartaoFotoAlta { composes: cartaoFoto; height: 270px; }
+.ovalCartao { composes: oval; margin-top: 4px; color: #6e3a14; font-size: 22px; transform: rotate(3deg); }
+.cartaoSobre {
+  margin: 4px 0 0; font-size: 11px; font-weight: 800; letter-spacing: 0.16em;
+  text-transform: uppercase; color: #a65419;
+}
+.cartaoTitulo {
+  margin: 0; font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900;
+  font-size: 34px; line-height: 0.92; text-transform: uppercase;
+}
+.cartaoTexto { margin: 0; font-size: 15px; line-height: 1.5; color: #2a2521; }
+.pilula {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px;
+  border-radius: 999px; background: #f59013; color: #1b1815; text-decoration: none;
+  font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* Cupom serrilhado do manual (.stamp): cantos recortados, girado, sobre a foto */
+.cupom {
+  --r: 8px;
+  position: relative; align-self: center; width: 86%; margin-top: -44px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 18px 18px 20px; background: #1b1815; color: #f59013; text-align: center;
+  transform: rotate(-2deg);
+  -webkit-mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 98%, #000) -8px -8px;
+  mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 98%, #000) -8px -8px;
+}
+.cupomRotulo {
+  font-family: var(--bbo-sussurro), cursive; font-weight: 700; font-size: 22px; color: #fff6e3;
+  padding: 2px 14px 5px; border: 2px solid #fff6e3; border-radius: 50%; transform: rotate(-3deg);
+}
+.cupomNumero {
+  font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900;
+  font-size: 76px; line-height: 0.9; letter-spacing: -0.02em;
+}
+.cupomNumero small { font-size: 30px; margin-left: 4px; }
+.cupomTexto { text-wrap: balance; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #fff6e3; }
+.miudo { margin: 0; font-size: 12px; color: #6e3a14; }
+
+.semana { list-style: none; margin: 14px 0 0; padding: 0; width: 100%; display: grid; gap: 6px; }
+.semana li {
+  display: flex; align-items: center; gap: 12px; padding: 10px 4px; font-size: 14px;
+  border-bottom: 1px dashed rgba(27, 24, 21, 0.18);
+}
+.semanaDia {
+  flex: none; width: 46px; font-family: var(--bbo-rugido), sans-serif; font-style: italic;
+  font-weight: 900; font-size: 22px; color: #a65419;
+}
+.semanaHoje { font-weight: 700; }
+.semanaHoje .semanaDia { color: #1b1815; }
+.destaque {
+  font-weight: 800; padding: 0 2px;
+  background: linear-gradient(transparent 55%, #f59013 55%, #f59013 92%, transparent 92%);
+}
+
+/* Vitrine */
+.vitrine { padding-top: 40px; }
+.vitrineTopo {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 22px;
+}
+.sobretitulo {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 11px;
+  font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #a65419;
+}
+.sobretitulo::before { content: ""; width: 26px; height: 2px; background: #f59013; }
+.subtitulo {
+  margin: 0; font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900;
+  font-size: 38px; line-height: 0.92; letter-spacing: -0.01em; text-transform: uppercase;
+}
+.linkPequeno {
+  min-height: 44px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase; color: #a65419; text-decoration: none;
+}
+.trilho {
+  display: flex; gap: 12px; overflow-x: auto; padding: 16px 22px 6px; scroll-snap-type: x mandatory;
+  /* sem isto o encaixe gruda o 1º lanche na borda e come a margem */
+  scroll-padding-inline: 22px;
+  scrollbar-width: none;
+}
+.trilho::-webkit-scrollbar { display: none; }
+.lanche {
+  flex: none; width: 168px; display: flex; flex-direction: column; text-decoration: none;
+  color: #1b1815; scroll-snap-align: start;
+}
+.lancheFoto {
+  width: 168px; height: 168px; object-fit: cover; border-radius: 22px; display: block;
+  background: #faeac9;
+}
+.lancheNome {
+  margin-top: 10px; font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900;
+  font-size: 22px; line-height: 1; text-transform: uppercase;
+}
+.lancheNota { margin-top: 3px; font-size: 13px; color: #2a2521; }
+.lanchePedir { margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #a65419; }
+
+/* Faixas: a tarja de informação do manual */
+.faixas { display: grid; gap: 8px; padding: 36px 0 0; }
+.faixaBase {
+  margin: 0; padding: 12px 22px; font-size: 13px; font-weight: 800; letter-spacing: 0.05em;
+  text-transform: uppercase; text-align: center;
+}
+.faixaEscura { composes: faixaBase; background: #1b1815; color: #fff6e3; transform: rotate(-1.5deg) scale(1.04); }
+.faixaLaranja { composes: faixaBase; background: #f59013; color: #1b1815; transform: rotate(1deg) scale(1.04); }
+.faixaChave {
+  font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900; font-size: 22px;
+  letter-spacing: 0; color: #f59013;
+}
+.faixaChaveEscura {
+  font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900; font-size: 22px;
+  letter-spacing: 0;
+}
+
+/* Vem pra toca: creme pelo + marrom toca, o "sentar e almoçar" do manual */
+.toca {
+  margin: 36px 16px 0; padding: 24px 22px; border-radius: 28px; background: #f4dcb5; color: #6e3a14;
+}
+.sobretituloToca { composes: sobretitulo; color: #6e3a14; }
+.endereco { margin: 10px 0 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.horarios {
+  margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px;
+}
+.horarios dt { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; align-self: center; }
+.horarios dd { margin: 0; }
+.aniversario {
+  margin-top: 18px; padding-top: 16px; border-top: 1.5px dashed rgba(110, 58, 20, 0.35);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+}
+.ovalToca { composes: oval; color: #6e3a14; font-size: 21px; transform: rotate(-3deg); }
+.aniversarioTitulo {
+  margin: 2px 0 0; font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900;
+  font-size: 28px; line-height: 0.95; text-transform: uppercase;
+}
+.aniversarioLista { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.miudoToca { margin: 0; font-size: 12px; line-height: 1.45; }
+.tocaBotoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.botaoToca {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 74px; border-radius: 999px; background: #6e3a14; color: #fff6e3; text-decoration: none;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+/* Google */
+.google {
+  margin: 16px 16px 0; padding: 24px 22px; border-radius: 28px; background: #1b1815; color: #fff6e3;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.nota { display: flex; align-items: center; gap: 14px; }
+.notaNumero {
+  font-family: var(--bbo-rugido), sans-serif; font-style: italic; font-weight: 900; font-size: 64px;
+  line-height: 0.9; color: #f59013;
+}
+.notaDetalhe { display: flex; flex-direction: column; gap: 4px; }
+.estrelas { display: flex; gap: 2px; color: #f59013; }
+/* 4,8: a quinta estrela vai 80% cheia */
+.estrelaParcial { position: relative; display: inline-flex; color: rgba(245, 144, 19, 0.3); }
+.estrelaCheia { position: absolute; inset: 0 auto 0 0; width: 80%; overflow: hidden; color: #f59013; }
+.suave { font-size: 13px; color: rgba(255, 246, 227, 0.72); }
+.google a:focus-visible { outline-color: #f59013; }
+.citacao { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4; }
+.linkClaro {
+  align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-size: 13px;
+  font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #f59013; text-decoration: none;
+}
+
+/* Mais links, redes e rodapé */
+.mais { display: grid; gap: 10px; padding: 28px 22px 0; }
+.linha {
+  display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 18px; border-radius: 999px;
+  background: #fff; box-shadow: inset 0 0 0 2px #1b1815; color: #1b1815; text-decoration: none;
+}
+.linhaTexto { flex: 1; font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.linhaNota { font-size: 12px; color: #2a2521; }
+.redes { display: flex; justify-content: center; gap: 12px; padding: 22px 22px 0; }
+.rede {
+  width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #1b1815; color: #f59013;
+}
+/* Rodapé em laranja chapado com a borda de cupom do manual no topo */
+.rodape {
+  margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 44px 22px 40px; text-align: center; font-size: 13px; font-weight: 600;
+  background: #f59013; color: #1b1815;
+  -webkit-mask: radial-gradient(circle 8px at 11px 0, #0000 98%, #000) 0 0 / 22px 100% repeat-x;
+  mask: radial-gradient(circle 8px at 11px 0, #0000 98%, #000) 0 0 / 22px 100% repeat-x;
+}
+.rodapeLogo { width: 120px; height: auto; margin-bottom: 10px; display: block; }
+.credito { margin-top: 10px; font-size: 11px; }
+
+/* Retorno ao toque: o Laranja Forte do manual é o "hover · profundidade" */
+.pilula:active { background: #e07b0a; }
+.botaoPrincipal:active, .botaoContorno:active, .linha:active, .botaoToca:active, .lanche:active, .rede:active {
+  transform: scale(0.98);
+}
+.botaoContorno:active { background: rgba(27, 24, 21, 0.08); }
+
+@keyframes zoom { from { transform: scale(1.08); } to { transform: none; } }
+@keyframes ruge { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes carimbo { from { opacity: 0; transform: rotate(-30deg) scale(1.6); } to { opacity: 1; transform: rotate(-8deg); } }
+@keyframes pulso {
+  0% { box-shadow: 0 0 0 0 rgba(245, 144, 19, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(245, 144, 19, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 144, 19, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroFoto, .titulo, .selo, .pontoAberto { animation: none; }
+}

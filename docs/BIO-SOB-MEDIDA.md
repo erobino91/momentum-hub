@@ -47,6 +47,9 @@ Fato que não se achou vira pergunta para o Luis, não texto inventado na págin
 - Logo em PNG transparente, recolorido sem perder a transparência:
   `ffmpeg -i logo.png -vf "scale=900:-1,lutrgb=r=255:g=255:b=255" logo-branco.png`.
   Conferir antes se o PNG tem canal alfa (`ffprobe ... pix_fmt` = `rgba`).
+- PDF (cardápio do salão) também vai em `public/bio/<cliente>/`: o `.pdf` passa fora do
+  middleware desde a BB Onça (11/12/2026). Comprimir antes (PyMuPDF, 160 dpi, JPEG 74: 17 → 4 MB)
+  e apontar o link para `https://${URL_BIO}/bio/<cliente>/arquivo.pdf` (redirect pede URL absoluta).
 - Cor exata da marca: `ffmpeg -i logo.jpeg -vf "crop=8:8:4:4,scale=1:1" -f rawvideo -pix_fmt rgb24 - | od -An -tu1`.
 
 ## 3. Direções no quadro de design (antes de código)
