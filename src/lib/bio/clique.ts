@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { enviarCapi, lerVisitante } from "@/lib/bio/rastreio";
+import { enviarCapi, idVisitanteValido, lerVisitante } from "@/lib/bio/rastreio";
 import { clienteSecreto } from "@/lib/supabase/secreto";
 
 /**
@@ -43,6 +43,8 @@ export async function registrarClique({
       page_id: pagina.id,
       button_id: botaoId,
       rotulo,
+      // Só a sob medida manda `?v=`; o botão do construtor grava nulo.
+      visitante: idVisitanteValido(url.searchParams.get("v")),
       ip_hash: visitante.ipHash,
       ua: visitante.ua,
       referrer: visitante.referrer,

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { criarPagina } from "./actions";
 import { URL_BIO } from "@/lib/bio/url";
+import { CartaoPagina, type Cliques, type Visitas } from "./cartao-pagina";
 import type { LinkPage } from "@/types/bio";
 import type { Org } from "@/types/db";
 import { AgenciaShell, PortalShell } from "@/components/shell";
@@ -23,10 +24,12 @@ export const metadata = { title: "Bio" };
 
 type Resumo = Pick<LinkPage, "id" | "slug" | "title" | "active" | "org_id">;
 
+const JANELAS = [7, 30, 90] as const;
+
 export default async function BioIndex({
   searchParams,
 }: {
-  searchParams: { erro?: string };
+  searchParams: { erro?: string; d?: string };
 }) {
   const supabase = createClient();
   const {
@@ -50,6 +53,20 @@ export default async function BioIndex({
         Pick<Org, "id" | "name">[]
       >()
     : { data: null };
+
+  const dias = JANELAS.includes(Number(searchParams.d) as (typeof JANELAS)[number])
+    ? Number(searchParams.d)
+    : 30;
+  const desde = new Date(Date.now() - (dias - 1) * 86400000);
+  desde.setUTCHours(0, 0, 0, 0);
+
+  // Somado no banco; a RLS de quem chama decide de quais páginas sai número.
+  const [resVisitas, resCliques] = await Promise.all([
+    supabase.rpc("bio_visitas_resumo", { p_desde: desde.toISOString() }),
+    supabase.rpc("bio_cliques_resumo", { p_desde: desde.toISOString() }),
+  ]);
+  const visitas = (resVisitas.data ?? []) as Visitas[];
+  const cliques = (resCliques.data ?? []) as Cliques[];
 
   const nomeOrg = (id: string) =>
     orgs?.find((o) => o.id === id)?.name ?? "empresa";
@@ -76,32 +93,35 @@ export default async function BioIndex({
           }
         />
       ) : (
-        <div className="space-y-3">
-          {(paginas ?? []).map((p) => (
-            <Link
-              key={p.id}
-              href={`/bio/${p.id}`}
-              className="flex items-center justify-between gap-4 rounded-lg border border-line bg-surface-1 px-5 py-4 transition hover:border-line-strong"
-            >
-              <div className="min-w-0">
-                {ehAgencia ? (
-                  <p className="text-[11px] uppercase tracking-wider text-muted">
-                    {nomeOrg(p.org_id)}
-                  </p>
-                ) : null}
-                <p className="truncate font-medium">{p.title}</p>
-                <p className="truncate text-xs text-muted">
-                  {URL_BIO}/{p.slug}
-                </p>
-              </div>
-              <span className="shrink-0">
-                <Selo tom={p.active ? "pronto" : "neutro"}>
-                  {p.active ? "no ar" : "rascunho"}
-                </Selo>
-              </span>
-            </Link>
-          ))}
-        </div>
+        <>
+          <div className="mb-4 flex flex-wrap gap-2">
+            {JANELAS.map((j) => (
+              <Link
+                key={j}
+                href={`/bio?d=${j}`}
+                className={`rounded-full border px-3 py-1 text-sm transition ${
+                  j === dias
+                    ? "border-brand bg-brand/15 text-foreground"
+                    : "border-line-strong text-muted hover:text-foreground"
+                }`}
+              >
+                {j} dias
+              </Link>
+            ))}
+          </div>
+          <div className="space-y-3">
+            {(paginas ?? []).map((p) => (
+              <CartaoPagina
+                key={p.id}
+                pagina={p}
+                empresa={ehAgencia ? nomeOrg(p.org_id) : null}
+                dias={dias}
+                visitas={visitas.find((x) => x.page_id === p.id)}
+                cliques={cliques.filter((c) => c.page_id === p.id)}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       {ehAgencia && (orgs ?? []).length ? (

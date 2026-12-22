@@ -17,6 +17,24 @@ import { novoId } from "@/lib/bio/novo-id";
  * comum ganha o `BioClick` do Pixel com um `event_id` que segue para o
  * servidor, e é por ele que a Meta deduplica o mesmo clique vindo da CAPI.
  */
+/**
+ * O id deste navegador, o mesmo na visita e no clique: é por ele que o painel
+ * sabe se quem abriu clicou. IP não serve, porque no 4G ele muda entre um e
+ * outro. Sem `localStorage`, nulo, e o banco cai para IP + navegador.
+ */
+function idVisitante(): string | null {
+  try {
+    let id = localStorage.getItem("bio-vid");
+    if (!id) {
+      id = novoId();
+      localStorage.setItem("bio-vid", id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+
 export function LinkRastreado({
   slug,
   chave,
@@ -40,9 +58,11 @@ export function LinkRastreado({
     window.fbq?.("trackCustom", "BioClick", { content_name: rotulo }, { eventID: eventId });
 
     const fbclid = new URLSearchParams(window.location.search).get("fbclid");
+    const vid = idVisitante();
     const destino =
       `${href}?e=${encodeURIComponent(eventId)}` +
-      (fbclid ? `&fbclid=${encodeURIComponent(fbclid)}` : "");
+      (fbclid ? `&fbclid=${encodeURIComponent(fbclid)}` : "") +
+      (vid ? `&v=${encodeURIComponent(vid)}` : "");
     // Respiro para o Pixel despachar antes da navegação cancelar a requisição.
     // A CAPI não depende disto — só a deduplicação.
     window.setTimeout(() => {
@@ -71,4 +91,38 @@ export function useAgora(inicial: Agora): Agora {
     return () => window.clearInterval(t);
   }, []);
   return agora;
+}
+
+/**
+ * Conta a visita em `link_views`, uma vez por aba: recarregar ou voltar do
+ * destino não soma de novo. `?o=qr` (o QR do balcão) vira a origem. Só no
+ * domínio `bio.`: a mesma página aberta pelo hub (prévia da agência ou do
+ * cliente) não é visita.
+ */
+export function ContaVisita({ slug }: { slug: string }) {
+  useEffect(() => {
+    if (!window.location.hostname.startsWith("bio.")) return;
+    const chave = `bio-visita:${slug}`;
+    try {
+      if (sessionStorage.getItem(chave)) return;
+      sessionStorage.setItem(chave, "1");
+    } catch {
+      // Sem sessionStorage (aba anônima antiga): conta do mesmo jeito.
+    }
+    const busca = new URLSearchParams(window.location.search);
+    fetch("/api/bio/visita", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slug,
+        visitante: idVisitante(),
+        origem: busca.get("o"),
+        fbclid: busca.get("fbclid"),
+        referrer: document.referrer || null,
+      }),
+    }).catch(() => {});
+  }, [slug]);
+
+  return null;
 }

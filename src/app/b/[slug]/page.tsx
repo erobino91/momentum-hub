@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { BeaconPageview, BioRender } from "@/components/bio-render";
 import { desenhoSobMedida } from "@/components/bio/sob-medida";
+import { ContaVisita } from "@/components/bio/sob-medida/kit";
 import { paginaSobMedida } from "@/lib/bio/sob-medida";
 import { agoraEmSaoPaulo } from "@/lib/bio/sob-medida/agora";
 import { carregarPaginaPublica, carregarSobMedida, snippetPixel } from "@/lib/bio/publico";
@@ -99,6 +100,7 @@ export default async function BioPage({ params }: { params: { slug: string } }) 
         <PixelDaPagina pixelId={sob.pixelId} />
         <Desenho slug={sob.dados.slug} rotulos={rotulos} agoraInicial={agoraEmSaoPaulo()} />
         {sob.pixelId ? <BeaconPageview slug={sob.dados.slug} /> : null}
+        <ContaVisita slug={sob.dados.slug} />
       </>
     );
   }

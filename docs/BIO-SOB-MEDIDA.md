@@ -119,10 +119,13 @@ npm run bio:prints -- <slug>                # prints em %TEMP%\prints-bio\<slug>
 3. Ligar: `active = true` na linha do cliente (PostgREST com a chave secreta, ou o painel). Vale na
    hora — a página lê `active` fora do cache.
 4. `npm run bio:prints -- <slug> producao` e olhar os prints.
-5. **Clique de teste em produção conta no relatório do cliente** — apagar
-   (`link_clicks` da página com `ua` de curl/teste).
+5. **Clique e visita de teste em produção contam no relatório do cliente** — apagar
+   (`link_clicks` e `link_views` da página com `ua` de curl/teste). Os prints
+   (`HeadlessChrome`) e a página aberta pelo hub não contam visita.
 6. O gate da fase é o `npm run verify:fase3` contra produção (`HUB_URL=https://portal.mmtdigital.com.br`).
    Ele usa `.supabase-token.txt`; token vencido = 401 = gate aberto até o Luis gerar outro.
 7. Avisar o Luis com o link. **Quem troca o link no Instagram é ele**, depois da aprovação do dono.
+   QR Code do balcão = o mesmo link com `?o=qr` (está no cartão da página em `/bio`): é o que
+   separa "Pelo QR Code" das outras visitas.
 8. Pixel da Meta: a bio funciona sem; para mandar evento, falta o ID do Pixel e o token de CAPI do
    cliente (`link_pages.pixel_id` e `link_secrets`).

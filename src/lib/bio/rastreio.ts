@@ -47,6 +47,11 @@ function decodificar(valor: string | null): string | null {
   }
 }
 
+/** O id que o navegador da bio guarda (`bio-vid`); qualquer outra coisa vira nulo. */
+export function idVisitanteValido(valor: unknown): string | null {
+  return typeof valor === "string" && /^[A-Za-z0-9-]{8,64}$/.test(valor) ? valor : null;
+}
+
 export function hashIp(ip: string | null): string | null {
   const sal = process.env.BIO_IP_SALT;
   if (!ip || !sal) return null;
