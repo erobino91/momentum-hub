@@ -5,6 +5,7 @@
 
 import type { PropsSobMedida } from "./index";
 import { LinkRastreado, useAgora } from "./kit";
+import type { Agora } from "@/lib/bio/sob-medida/agora";
 import { exo } from "./villaburguer-fontes";
 import s from "./villaburguer.module.css";
 
@@ -35,6 +36,16 @@ const HORARIO: Record<number, [number, number] | null> = {
   6: [18 * 60 + 30, 23 * 60],
 };
 
+/** Dias fechados fora da terça. */
+const FECHADO = ["2026-12-31"];
+
+/**
+ * Dias de cardápio reduzido no CW (Ano Novo 2027: 4 burguers, batatas e
+ * bebidas). Sem combo, sem sobremesa e sem os 10% da primeira compra: a bio não
+ * pode prometer o que o site não vende.
+ */
+const CARDAPIO_REDUZIDO = ["2026-12-31", "2027-01-01"];
+
 const NOMES = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const LONGOS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 /** A semana começa na segunda, como no cardápio. */
@@ -46,17 +57,26 @@ function hora(min: number) {
   return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
 }
 
-function status(dia: number, minutos: number): { aberto: boolean; texto: string } {
-  const hoje = HORARIO[dia];
+/** O horário do dia que cai `n` dias depois de hoje; nulo se a casa fecha. */
+function horarioEm({ data, dia }: Agora, n: number) {
+  const d = new Date(`${data}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return FECHADO.includes(d.toISOString().slice(0, 10)) ? null : HORARIO[(dia + n) % 7];
+}
+
+function status(agora: Agora): { aberto: boolean; texto: string } {
+  const { data, dia, minutos } = agora;
+  const folga = FECHADO.includes(data);
+  const hoje = horarioEm(agora, 0);
   if (hoje && minutos < hoje[0]) return { aberto: false, texto: `Abre hoje às ${hora(hoje[0])}` };
   if (hoje && minutos < hoje[1]) return { aberto: true, texto: `Aberto agora · até ${hora(hoje[1])}` };
-  let n = (dia + 1) % 7;
-  while (!HORARIO[n]) n = (n + 1) % 7;
-  const quando = n === (dia + 1) % 7 ? "amanhã" : NOMES[n];
-  const abre = HORARIO[n] as [number, number];
+  let n = 1;
+  while (!horarioEm(agora, n)) n++;
+  const quando = n === 1 ? "amanhã" : NOMES[(dia + n) % 7];
+  const abre = horarioEm(agora, n) as [number, number];
   return {
     aberto: false,
-    texto: `${hoje ? "Fechado agora" : "Terça a casa descansa"} · volta ${quando} às ${hora(abre[0])}`,
+    texto: `${folga ? "Fechado hoje" : hoje ? "Fechado agora" : "Terça a casa descansa"} · volta ${quando} às ${hora(abre[0])}`,
   };
 }
 
@@ -69,7 +89,9 @@ const VITRINE = [
 
 export function VillaBurguerBio({ slug, rotulos, agoraInicial }: PropsSobMedida) {
   const agora = useAgora(agoraInicial);
-  const st = status(agora.dia, agora.minutos);
+  const st = status(agora);
+  const reduzido = CARDAPIO_REDUZIDO.includes(agora.data);
+  const vitrine = reduzido ? VITRINE.filter((v) => v.chave === "vitrine-batata") : VITRINE;
 
   /** As props de rastreio de um link: o destino fica no servidor, aqui só a chave. */
   const link = (chave: string) => ({ slug, chave, rotulo: rotulos[chave] ?? chave });
@@ -126,48 +148,52 @@ export function VillaBurguerBio({ slug, rotulos, agoraInicial }: PropsSobMedida)
             </div>
           </section>
 
-          <section className={s.desconto}>
-            <Carimbo />
-            <p className={s.descontoTexto}>
-              É a primeira vez pelo site? Pedido acima de R$ 30 sai com <strong>10% OFF</strong>, no
-              delivery ou na retirada. Sem cupom.
-            </p>
-          </section>
+          {reduzido ? null : (
+            <>
+              <section className={s.desconto}>
+                <Carimbo />
+                <p className={s.descontoTexto}>
+                  É a primeira vez pelo site? Pedido acima de R$ 30 sai com <strong>10% OFF</strong>, no
+                  delivery ou na retirada. Sem cupom.
+                </p>
+              </section>
 
-          <LinkRastreado {...link("combos")} className={s.combo}>
-            <img
-              className={s.comboFoto}
-              src="/bio/villaburguer/combo.jpg"
-              width={700}
-              height={1050}
-              loading="lazy"
-              alt="Combo com burguer, batata e refri"
-            />
-            <span className={s.comboCorpo}>
-              <span className={s.comboTextos}>
-                <span className={s.comboRotulo}>Combos individuais</span>
-                <span className={s.comboTitulo}>Burguer + batata + refri</span>
-                <span className={s.comboLink}>Ver os 9 combos</span>
-              </span>
-              <span className={s.preco}>
-                <span className={s.precoDe}>a partir de</span>
-                <span className={s.precoValor}>
-                  <small>R$ </small>39,99
+              <LinkRastreado {...link("combos")} className={s.combo}>
+                <img
+                  className={s.comboFoto}
+                  src="/bio/villaburguer/combo.jpg"
+                  width={700}
+                  height={1050}
+                  loading="lazy"
+                  alt="Combo com burguer, batata e refri"
+                />
+                <span className={s.comboCorpo}>
+                  <span className={s.comboTextos}>
+                    <span className={s.comboRotulo}>Combos individuais</span>
+                    <span className={s.comboTitulo}>Burguer + batata + refri</span>
+                    <span className={s.comboLink}>Ver os 9 combos</span>
+                  </span>
+                  <span className={s.preco}>
+                    <span className={s.precoDe}>a partir de</span>
+                    <span className={s.precoValor}>
+                      <small>R$ </small>39,99
+                    </span>
+                  </span>
                 </span>
-              </span>
-            </span>
-          </LinkRastreado>
+              </LinkRastreado>
+            </>
+          )}
 
           <section className={s.vitrine}>
             <div className={s.faixaSecao}>
               <h2 className={s.subtitulo}>O difícil é pedir só um</h2>
             </div>
             <div className={s.grade}>
-              {VITRINE.map((v) => (
+              {vitrine.map((v) => (
                 <LinkRastreado
                   key={v.chave}
                   {...link(v.chave)}
-                  className={v.largo ? `${s.prato} ${s.pratoLargo}` : s.prato}
+                  className={v.largo || reduzido ? `${s.prato} ${s.pratoLargo}` : s.prato}
                 >
                   <img
                     className={s.pratoFoto}
@@ -202,8 +228,8 @@ export function VillaBurguerBio({ slug, rotulos, agoraInicial }: PropsSobMedida)
             </p>
             <ul className={s.semana} aria-label="Horário">
               {ORDEM.map((i) => {
-                const h = HORARIO[i];
                 const hoje = i === agora.dia;
+                const h = horarioEm(agora, (i - agora.dia + 7) % 7);
                 return (
                   <li key={i} className={hoje ? s.semanaHoje : undefined}>
                     <span>
