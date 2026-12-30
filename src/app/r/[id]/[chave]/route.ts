@@ -32,23 +32,26 @@ export async function GET(
     return new NextResponse("Link não encontrado", { status: 404 });
   }
 
-  const { data: pagina } = await clienteSecreto()
+  const { data: pagina, error } = await clienteSecreto()
     .from("link_pages")
     .select("id, slug, pixel_id, active")
     .eq("slug", dados.slug)
+    .abortSignal(AbortSignal.timeout(3000))
     .maybeSingle<{ id: string; slug: string; pixel_id: string | null; active: boolean }>();
 
-  if (!pagina?.active) {
+  // Banco falhou: o visitante segue para o destino, só não conta o clique.
+  if (error) console.error(`clique ${dados.slug}: consulta falhou`, error.message);
+  else if (!pagina?.active) {
     return new NextResponse("Link não encontrado", { status: 404 });
   }
 
   // Link fora da janela (promoção que acabou): pode ter sido salvo ou
   // compartilhado. Volta para a bio, sem contar clique.
   if (!linkNoAr(link)) {
-    return redirecionar(new URL(`/b/${pagina.slug}`, request.url).toString());
+    return redirecionar(new URL(`/b/${dados.slug}`, request.url).toString());
   }
 
-  await registrarClique({ request, pagina, botaoId: null, rotulo: link.rotulo });
+  if (pagina) await registrarClique({ request, pagina, botaoId: null, rotulo: link.rotulo });
 
   return redirecionar(link.url);
 }

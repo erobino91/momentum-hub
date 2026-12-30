@@ -83,11 +83,21 @@ export const carregarSobMedida = cache(async function carregarSobMedida(
   if (!dados) return null;
 
   // Sempre do banco, sem o cache de 60s: ligar ou tirar a bio do ar vale na hora.
-  const { data: linha } = await clienteSecreto({ semCache: true })
+  // O supabase-js já repete sozinho em falha de rede; o sinal limita a soma.
+  const { data: linha, error } = await clienteSecreto({ semCache: true })
     .from("link_pages")
     .select("pixel_id, active")
     .eq("slug", dados.slug)
+    .abortSignal(AbortSignal.timeout(3000))
     .maybeSingle<{ pixel_id: string | null; active: boolean }>();
+
+  // Banco falhou não é "fora do ar": o link da bio do cliente não pode dar 404
+  // por um soluço. Abre sem Pixel; `/r/<slug>/<chave>` segue a mesma regra.
+  // Preço aceito: uma bio desligada reaparece enquanto o banco estiver fora.
+  if (error) {
+    console.error(`bio ${dados.slug}: consulta falhou`, error.message);
+    return { dados, pixelId: null };
+  }
 
   if (!linha) return null;
   if (linha.active) return { dados, pixelId: linha.pixel_id };
